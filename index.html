@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Begehbares Three.js-Hausmodell mit Keller, Erdgeschoss und Dachgeschoss, aufgebaut nach den bereitgestellten Grundrissen.">
-  <title>Hausmodell · v38</title>
+  <title>Hausmodell · v39</title>
   <style>:root{color-scheme:light;--ink:#24343c;--muted:#69767b;--accent:#a65740;--accent-dark:#89452f;--accent-soft:#f5e9e3;--line:#dce1df;--paper:#fffefa;--canvas:#e9edeb;--header:74px;--footer:34px;--shadow:0 10px 40px #26383c14;--radius:15px;font-family:Inter,"Segoe UI",Arial,sans-serif;font-synthesis:none}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -439,7 +439,7 @@ dialog.ios-fallback-open{display:block;position:fixed;inset:auto;top:50%;left:50
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg><use href="#i-home"/></svg></div>
-      <div><h1>Hausmodell · v38</h1><p>Haus, Garten &amp; Elektroplanung</p></div>
+      <div><h1>Hausmodell · v39</h1><p>Haus, Garten &amp; Elektroplanung</p></div>
     </div>
     <div class="header-meta"><span class="model-tag">Drei Geschosse</span><span class="scale-tag">Maßstab in Metern</span></div>
     <div class="header-actions">
@@ -4820,7 +4820,7 @@ for(let p0 of mergedP){
 
 // --- 3D Leerrohre (v36: Schacht -> Lichtschalter-Verteiler -> Dose-zu-Dose · sichtbare Schachtdurchbrüche · LAN direkt aus Keller!) ---
 let pipeGrp=new rt,pipeGrpKg=new rt;
-pipeGrp.name="Leerrohre EG-Fußboden (Schacht → Schalter → Dose-zu-Dose)";
+pipeGrp.name="Stamm-Leerrohre EG-Fußboden (nur Schacht → 1. Verteiler/Lichtschalter)";
 pipeGrpKg.name="LAN-Leerrohre Kellerdecke → Deckendurchbrüche";
 o.add(pipeGrp);r.add(pipeGrpKg);
 let pipeItems=[],pipeIdSeq=0;
@@ -4983,62 +4983,7 @@ addShaftFeed("K06","R",.58,"EG-FL-LS01",[[3.62,.58],[3.62,6.99]],"NYM-J 3×1,5 m
 addShaftFeed("H01","L",.42,"AN-KF",[[1.68,.42]],"NYM-J 5×2,5 mm²",!0,"Herd Drehstrom-Zuleitung");
 addShaftFeed("K05","L",.52,"EG-WC-LS01",[[1.46,.52],[1.46,3.49]],"NYM-J 3×1,5 mm²",!1,"WC + Büro Hauptzuleitung");
 
-// === B) DOSE-TO-DOSE CHAINS FROM EACH SWITCH VERTEILER (ZERO T-STUBS IN FLOOR!) ===
-// K01: Dining chain (from EG-EZ-LS01 -> SD01 -> SD02 -> SD03 -> SD04)
-addDoseToDose("K01","EG-EZ-LS01","EG-EZ-SD01",[],"NYM-J 3×1,5 mm²","Direkt unter Schalter");
-addDoseToDose("K01","EG-EZ-SD01","EG-EZ-SD02",[[5.74,3.38]],"NYM-J 3×1,5 mm²","Esszimmer Südost");
-addDoseToDose("K01","EG-EZ-SD02","EG-EZ-SD03",[],"NYM-J 3×1,5 mm²","Esszimmer Ostwand");
-addDoseToDose("K01","EG-EZ-SD03","EG-EZ-SD04",[[3.62,.66]],"NYM-J 3×1,5 mm²","Esszimmer Nord");
-// K01: Kitchen chain (from EG-EZ-LS01 -> SD06 -> SD07 -> SD05 -> SD04 -> SD01 -> SD03 -> SD02)
-addDoseToDose("K01","EG-EZ-LS01","EG-KÜ-SD06",[[2.98,3.36]],"NYM-J 3×1,5 mm²","Abzweig Küche Spülwand");
-addDoseToDose("K01","EG-KÜ-SD06","EG-KÜ-SD07",[],"NYM-J 3×1,5 mm²","Küche Spülwand");
-addDoseToDose("K01","EG-KÜ-SD07","EG-KÜ-SD05",[[.50,2.88]],"NYM-J 3×1,5 mm²","Küche Westwand");
-addDoseToDose("K01","EG-KÜ-SD05","EG-KÜ-SD04",[],"NYM-J 3×1,5 mm²","Küche Fenster");
-addDoseToDose("K01","EG-KÜ-SD04","EG-KÜ-SD01",[[.50,.50]],"NYM-J 3×1,5 mm²","Küche Arbeitswand links");
-addDoseToDose("K01","EG-KÜ-SD01","EG-KÜ-SD03",[],"NYM-J 3×1,5 mm²","Dunstabzug mittig");
-addDoseToDose("K01","EG-KÜ-SD03","EG-KÜ-SD02",[],"NYM-J 3×1,5 mm²","Küche Arbeitswand rechts");
-
-// K03: Living room wall-unit side (from EG-WZ-LS01 -> SD08 -> SD09 -> SD10 -> SD11 -> SD06 -> SD05)
-addDoseToDose("K03","EG-WZ-LS01","EG-WZ-SD08",[],"NYM-J 3×1,5 mm²","Wohnzimmer Nord-Mittelwand");
-addDoseToDose("K03","EG-WZ-SD08","EG-WZ-SD09",[[9.63,3.92]],"NYM-J 3×1,5 mm²","Wohnzimmer Ostwand");
-addDoseToDose("K03","EG-WZ-SD09","EG-WZ-SD10",[],"NYM-J 3×1,5 mm²","Wohnzimmer Ostwand Süd");
-addDoseToDose("K03","EG-WZ-SD10","EG-WZ-SD11",[[9.63,7.54]],"NYM-J 3×1,5 mm²","Wohnzimmer Südwand");
-addDoseToDose("K03","EG-WZ-SD11","EG-WZ-SD06",[[5.83,7.54]],"NYM-J 3×1,5 mm²","Wohnzimmer Westwand TV");
-addDoseToDose("K03","EG-WZ-SD06","EG-WZ-SD05",[],"NYM-J 3×1,5 mm²","Direkt hoch zum TV-Platz");
-// K03: Living room fireplace side (from EG-WZ-LS01 -> SD01 -> SD02 -> SD04)
-addDoseToDose("K03","EG-WZ-LS01","EG-WZ-SD01",[[6.70,3.92]],"NYM-J 3×1,5 mm²","Kaminseite Nordwand");
-addDoseToDose("K03","EG-WZ-SD01","EG-WZ-SD02",[],"NYM-J 3×1,5 mm²","Kaminseite Fensterwand");
-addDoseToDose("K03","EG-WZ-SD02","EG-WZ-SD04",[[9.63,.50]],"NYM-J 3×1,5 mm²","Kaminseite Ostwand");
-
-// K05: WC + Office (from EG-WC-LS01 -> WC-SD01 & -> EG-BÜ-LS01 -> clockwise around office!)
-addDoseToDose("K05","EG-WC-LS01","EG-WC-SD01",[[1.58,4.25]],"NYM-J 3×1,5 mm²","WC Steckdose");
-addDoseToDose("K05","EG-WC-LS01","EG-BÜ-LS01",[[1.76,5.80]],"NYM-J 5×1,5 mm²","Verbindung WC-Verteiler → Büro-Verteiler");
-addDoseToDose("K05","EG-BÜ-LS01","EG-BÜ-SD01",[],"NYM-J 3×1,5 mm²","Direkt unter Büroschalter");
-addDoseToDose("K05","EG-BÜ-SD01","EG-BÜ-SD07",[],"NYM-J 3×1,5 mm²","Büro Ostwand");
-addDoseToDose("K05","EG-BÜ-SD07","EG-BÜ-SD02",[[2.94,7.54]],"NYM-J 3×1,5 mm²","Büro Südwand");
-addDoseToDose("K05","EG-BÜ-SD02","EG-BÜ-SD06",[],"NYM-J 3×1,5 mm²","Büro Südwand West");
-addDoseToDose("K05","EG-BÜ-SD06","EG-BÜ-SD05",[[.50,7.54]],"NYM-J 3×1,5 mm²","Büro Westwand");
-addDoseToDose("K05","EG-BÜ-SD05","EG-BÜ-SD04",[],"NYM-J 3×1,5 mm²","Büro Westwand Fenster");
-addDoseToDose("K05","EG-BÜ-SD04","EG-BÜ-SD03",[[.50,4.82]],"NYM-J 3×1,5 mm²","Büro Nordwand West");
-addDoseToDose("K05","EG-BÜ-SD03","EG-BÜ-SD08",[[2.61,4.82]],"NYM-J 3×1,5 mm²","Büro Nordwand");
-
-// K06: Hallway EG (from EG-FL-LS01 -> SD03 -> SD02 -> SD01 -> SD04 -> OG stairwell riser!)
-addDoseToDose("K06","EG-FL-LS01","EG-FL-SD03",[],"NYM-J 3×1,5 mm²","Direkt unter Flurschalter");
-addDoseToDose("K06","EG-FL-SD03","EG-FL-SD02",[[3.38,4.71]],"NYM-J 3×1,5 mm²","Flur Nord-Mitte");
-addDoseToDose("K06","EG-FL-SD02","EG-FL-SD01",[[2.91,3.33]],"NYM-J 3×1,5 mm²","Flur Nordwest");
-addDoseToDose("K06","EG-FL-SD01","EG-FL-SD04",[[4.46,3.33]],"NYM-J 3×1,5 mm²","Flur Richtung Wohnzimmer");
-{
-  // K06 OG riser pipe from EG-FL-SD04 (or EG-FL-LS01) to stairwell wall (5.472, 4.62)
-  let f0=floorFoot("EG-FL-SD04",.024,.18);
-  if(f0){
-    let pts=[f0.wall,f0.wallBase,f0.foot,[5.472,.024,3.82],[5.472,.024,4.62],[5.472,2.55,4.62]];
-    let built=buildPipeMesh(pts,.021,mPipeM20,!0);
-    regPipe({id:"ROHR-K06-OG",label:"Steigrohr M20 → OG (≥ 750 N)",pipeSize:"M20",kind:"pipe-m20",circuit:"K06",cableType:"NYM-J 5×1,5 mm²",length:Lp(built.len),bends:built.bends,desc:"Flur EG → Treppenwand-Steigleitung ins OG",note:"Führt Dauerphase + 2 Korrespondierende für Flur OG durch den Deckendurchbruch an der Treppenwand."},built.grp);
-  }
-}
-
-// H01: Stove bridge AN-KF -> AN-BO
-addDoseToDose("H01","AN-KF","AN-BO",[],"NYM-J 5×2,5 mm²","Verbindung Kochfeld → Backofen",!0);
+// (Keine Dose-zu-Dose-Bodenrohre: Leerrohre im EG-Boden laufen NUR vom Schacht zum 1. Verteiler/Lichtschalter!)
 
 // === C) 3 LAN CABLES DIRECTLY FROM BASEMENT UP THROUGH FLOOR-SLAB PENETRATIONS (ZERO HORIZONTAL EG FLOOR LAN PIPES!) ===
 const lanDirectDefs=[
@@ -5706,9 +5651,10 @@ function computeCablePlan(cid="all"){
       note=gl.floor>.2?"Steckdosen-Bodenstrang im M20-Leerrohr (750 N) + kurzer Stich hoch zur Dose.":"Kurzer Stich ab Bodenrohr senkrecht hoch zur Dose.";
     }
 
-    // Conduit meter in EG floor (only floor portion + 0.45 m per transition bend up into wall)
-    const egTubeM=r.level==="eg"&&gl.floor>.05?(gl.floor+.35):0;
-    // Practical cable length includes +0.45 m strip/termination allowance per route
+    const isMainFeedPipe=r.level==="eg"&&(r.id==="WEG-046"||r.id==="WEG-047"||r.id==="WEG-048"||r.id==="WEG-049"||r.id==="WEG-051");
+    const feedPipeLen={ "WEG-047":5.3,"WEG-046":6.9,"WEG-049":5.2,"WEG-048":8.0,"WEG-051":1.4 }[r.id]||0;
+    const egTubeM=isMainFeedPipe?feedPipeLen:0;
+    if(!isMainFeedPipe&&r.level==="eg"){conduit="EG-Fußboden / Wandschlitz (ohne Rohr)";}
     const cableM=L+.45;
 
     rows.push({
@@ -5798,7 +5744,7 @@ function openCablesModal(filterCid){
     `<div class="cable-card cm20">`+
       `<div class="box-card-head"><span class="box-card-tag">Bodenrohr Strom</span><span class="box-card-count">${Wp(t.m20,0)} m</span></div>`+
       `<div class="box-card-title">Leerrohr M20 (≥ 750 N)</div>`+
-      `<div class="box-card-meta">Druckfestes Estrich-/Betonrohr (z. B. FFKuS-EM-F) für alle 3×1,5 &amp; 5×1,5 Bodenstränge im EG + Wand-Bögen.</div>`+
+      `<div class="box-card-meta">Druckfestes Estrich-/Betonrohr (z. B. FFKuS-EM-F) NUR für die 4 Hauptzuleitungen vom Schacht zum 1. Lichtschalter-Verteiler (K01, K03, K05, K06).</div>`+
       `<div class="box-card-order">Empf. (+15 %): ${ordM20} m (${ordM20?Math.ceil(ordM20/50)+"× 50-m-Ring":"—"})</div>`+
     `</div>`+
     `<div class="cable-card cm25">`+
@@ -5887,7 +5833,7 @@ function printCablesDoc(){
   w.document.write(
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title>`+
     `<style>body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1f2e34;margin:18px;line-height:1.4;font-size:12px}h1{font-size:19px;margin:0 0 4px}h2{font-size:14.5px;margin:16px 0 7px}.sub{color:#5a6b6f;margin:0 0 12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.c{border:1px solid #cbd5ce;border-radius:8px;padding:9px 11px}.c strong{font-size:17px;display:block;margin:2px 0}.note{background:#f3f7fa;border-left:4px solid #0f8b8d;padding:8px 11px;margin-bottom:12px}table{width:100%;border-collapse:collapse;margin-bottom:12px}th,td{border:1px solid #d4dcd6;padding:5px 7px;text-align:left;vertical-align:top}th{background:#edf2ea;font-weight:700}td.n,th.n{text-align:center;white-space:nowrap}@media print{body{margin:8mm}}</style>`+
-    `</head><body><h1>${esc(title)}</h1><p class="sub">Verlegung im EG-Fußboden mit druckfesten Leerrohren (≥ 750 N) · Erstellt aus Hausmodell v38</p>`+
+    `</head><body><h1>${esc(title)}</h1><p class="sub">Verlegung im EG-Fußboden mit druckfesten Leerrohren (≥ 750 N) · Erstellt aus Hausmodell v39</p>`+
     `<div class="cards">`+
       `<div class="c">NYM-J 3×1,5 mm²<strong>${Wp(t.c315,0)} m</strong>Bestellung (+15 %): ${ceilRing(t.c315,50)} m</div>`+
       `<div class="c">NYM-J 5×1,5 mm²<strong>${Wp(t.c515,0)} m</strong>Bestellung (+15 %): ${ceilRing(t.c515,50)} m</div>`+
@@ -6109,7 +6055,7 @@ function printBoxesDoc(){
   w.document.write(
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title>`+
     `<style>body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1f2e34;margin:20px;line-height:1.4;font-size:12.5px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}.sub{color:#5a6b6f;margin:0 0 14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.c{border:1px solid #cbd5ce;border-radius:8px;padding:10px 12px}.c strong{font-size:18px;display:block;margin:2px 0}.note{background:#f3f7fa;border-left:4px solid #1e6fd9;padding:8px 11px;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #d4dcd6;padding:6px 8px;text-align:left;vertical-align:top}th{background:#edf2ea;font-weight:700}td.n,th.n{text-align:center;white-space:nowrap}@media print{body{margin:8mm}}</style>`+
-    `</head><body><h1>${esc(title)}</h1><p class="sub">Unterputz-Dosen (UP) nach 3 Größen · Erstellt aus Hausmodell v38</p>`+
+    `</head><body><h1>${esc(title)}</h1><p class="sub">Unterputz-Dosen (UP) nach 3 Größen · Erstellt aus Hausmodell v39</p>`+
     `<div class="cards">`+
       `<div class="c">Größe 1 · Flach (Ø 68 × 45 mm)<strong>${t.s} Stk.</strong>Empf. Bestellung (+10 %): ${Math.ceil(t.s*1.1)} Stk.</div>`+
       `<div class="c">Größe 2 · Tief (Ø 68 × 61–66 mm)<strong>${t.m} Stk.</strong>Empf. Bestellung (+12 %): ${Math.ceil(t.m*1.12)} Stk.</div>`+
