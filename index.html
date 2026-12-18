@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Begehbares Three.js-Hausmodell mit Keller, Erdgeschoss und Dachgeschoss, aufgebaut nach den bereitgestellten Grundrissen.">
-  <title>Hausmodell · v35</title>
+  <title>Hausmodell · v36</title>
   <style>:root{color-scheme:light;--ink:#24343c;--muted:#69767b;--accent:#a65740;--accent-dark:#89452f;--accent-soft:#f5e9e3;--line:#dce1df;--paper:#fffefa;--canvas:#e9edeb;--header:74px;--footer:34px;--shadow:0 10px 40px #26383c14;--radius:15px;font-family:Inter,"Segoe UI",Arial,sans-serif;font-synthesis:none}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -439,7 +439,7 @@ dialog.ios-fallback-open{display:block;position:fixed;inset:auto;top:50%;left:50
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg><use href="#i-home"/></svg></div>
-      <div><h1>Hausmodell · v35</h1><p>Haus, Garten &amp; Elektroplanung</p></div>
+      <div><h1>Hausmodell · v36</h1><p>Haus, Garten &amp; Elektroplanung</p></div>
     </div>
     <div class="header-meta"><span class="model-tag">Drei Geschosse</span><span class="scale-tag">Maßstab in Metern</span></div>
     <div class="header-actions">
@@ -559,7 +559,7 @@ dialog.ios-fallback-open{display:block;position:fixed;inset:auto;top:50%;left:50
     <aside id="electrical-legend" class="electrical-floating-legend" aria-label="Legende zur Elektroplanung">
       <strong>Elektro-Vorentwurf · 5 Stromkreise über Küchenschacht</strong><span>Küche und Essen gemeinsam, Büro und WC als Variante, Flur über beide Etagen. Farben zeigen Stromkreise, keine Aderfarben.</span>
       <div class="electrical-key"><span><i class="key-k01"></i>Küche + Essen</span><span><i class="key-k03"></i>Wohnen</span><span><i class="key-k05"></i>Büro + WC</span><span><i class="key-k06"></i>Flur EG/OG</span><span><i class="key-h01"></i>Herd</span></div>
-      <div id="conduit-floating-key" class="electrical-key chase-legend-row" hidden><span><i class="key-pipe-m20"></i>Leerrohr M20 (750 N · Strom)</span><span><i class="key-pipe-m25h"></i>Leerrohr M25 (Herd)</span><span><i class="key-pipe-m25"></i>Leerrohr M25 (LAN · Cat.7)</span></div>
+      <div id="conduit-floating-key" class="electrical-key chase-legend-row" hidden><span><i class="key-pipe-m20"></i>Leerrohr M20 (750 N · Strom)</span><span><i class="key-pipe-m25h"></i>Leerrohr M25 (Herd)</span><span><i class="key-pipe-m25"></i>LAN M25 (aus Keller ↑ Durchbruch)</span></div>
       <div id="chase-floating-key" class="electrical-key chase-legend-row" hidden><span><i class="key-chase-f"></i>Bodenschlitz (EG Fußboden)</span><span><i class="key-chase-v"></i>Vertikalschlitz (Wand)</span><span><i class="key-chase-h"></i>Horizontalschlitz (OG)</span><span><i class="key-drill-68"></i>Dose Ø 68 mm</span><span><i class="key-pen"></i>Wand-/Deckendurchbruch</span></div>
     </aside>
     <div class="workspace-caption" aria-hidden="true"><span class="caption-rule"></span><span id="workspace-caption-text">Haus &amp; Garten</span></div>
@@ -4817,181 +4817,276 @@ for(let p0 of mergedP){
 }
 
 
-// --- 3D Leerrohre im EG-Fußboden (M20 & M25 >= 750 N · Start erst am Schachtausgang, weiche Bögen!) ---
-let pipeGrp=new rt;
-pipeGrp.name="Leerrohre im EG-Fußboden (M20/M25)";
-o.add(pipeGrp);
+// --- 3D Leerrohre (v36: Schacht -> Lichtschalter-Verteiler -> Dose-zu-Dose · sichtbare Schachtdurchbrüche · LAN direkt aus Keller!) ---
+let pipeGrp=new rt,pipeGrpKg=new rt;
+pipeGrp.name="Leerrohre EG-Fußboden (Schacht → Schalter → Dose-zu-Dose)";
+pipeGrpKg.name="LAN-Leerrohre Kellerdecke → Deckendurchbrüche";
+o.add(pipeGrp);r.add(pipeGrpKg);
 let pipeItems=[],pipeIdSeq=0;
-let mPipeM20=new Li({color:6057333,roughness:.48,metalness:.22,transparent:!0,opacity:.56}),
-    mPipeM25H=new Li({color:9061464,roughness:.44,metalness:.24,transparent:!0,opacity:.68}),
-    mPipeM25L=new Li({color:6114467,roughness:.42,metalness:.24,transparent:!0,opacity:.9}),
-    mPipeClamp=new Li({color:3029826,roughness:.5,metalness:.42});
+let mPipeM20=new Li({color:6057333,roughness:.48,metalness:.22,transparent:!0,opacity:.68}),
+    mPipeM25H=new Li({color:9061464,roughness:.44,metalness:.24,transparent:!0,opacity:.78}),
+    mPipeM25L=new Li({color:6114467,roughness:.42,metalness:.24,transparent:!0,opacity:.92}),
+    mPipeClamp=new Li({color:3029826,roughness:.5,metalness:.42}),
+    mHoleRing=new jt({color:10167480,transparent:!0,opacity:.94,depthTest:!0,depthWrite:!0,toneMapped:!1,side:At});
 
-// Clip polyline so NO pipe runs inside the hollow shaft (x in [2.76..3.34], z in [0.25..0.86])!
-function clipOutsideShaft(rawPts){
-  let out=[];
-  let shL=2.74,shR=3.36,inSh=(p)=>p[0]>shL+.01&&p[0]<shR-.01&&p[2]>.24&&p[2]<.87;
-  for(let k=0;k<rawPts.length;k++){
-    let p=rawPts[k];
-    if(inSh(p)){
-      if(k+1<rawPts.length&&!inSh(rawPts[k+1])){
-        let q=rawPts[k+1];
-        let exitX=q[0]<shL+.05?shL:shR;
-        out.push([exitX,p[1],q[2]]);
-      }
-      continue;
-    }
-    if(k>0&&inSh(rawPts[k-1])){
-      // already inserted exit point
-    }
-    out.push(p);
-  }
-  // Remove collinear intermediate points & tiny redundant jogs (< 4 cm) to minimize bends!
-  let simp=[];
-  for(let p of out){
-    if(simp.length&&Math.hypot(p[0]-simp[simp.length-1][0],p[1]-simp[simp.length-1][1],p[2]-simp[simp.length-1][2])<.02)continue;
-    if(simp.length>=2){
-      let a=simp[simp.length-2],b=simp[simp.length-1];
-      let v1=new T(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),v2=new T(p[0]-b[0],p[1]-b[1],p[2]-b[2]).normalize();
-      if(v1.dot(v2)>.995){simp[simp.length-1]=p;continue}
-    }
-    simp.push(p);
-  }
-  return simp;
-}
-
-// Smooth corners into realistic wide-radius curved sweeps (radius ~16 cm, easy cable pulling!)
-function smoothPipePts(pts,bendR=.16){
+function smoothPipePts(pts,bendR=.14){
   if(pts.length<3)return pts;
   let res=[pts[0]];
   for(let k=1;k<pts.length-1;k++){
     let a=new T(...pts[k-1]),b=new T(...pts[k]),c=new T(...pts[k+1]);
     let v1=a.clone().sub(b),v2=c.clone().sub(b),l1=v1.length(),l2=v2.length();
     let r=Math.min(bendR,l1*.42,l2*.42);
-    if(r<.025){res.push(pts[k]);continue}
+    if(r<.02){res.push(pts[k]);continue}
     let pIn=b.clone().add(v1.normalize().multiplyScalar(r));
     let pOut=b.clone().add(v2.normalize().multiplyScalar(r));
     for(let s=0;s<=3;s++){
-      let t=s/3,mt=1-t;
-      // Quadratic Bezier sweep around corner b
-      let qx=mt*mt*pIn.x+2*mt*t*b.x+t*t*pOut.x;
-      let qy=mt*mt*pIn.y+2*mt*t*b.y+t*t*pOut.y;
-      let qz=mt*mt*pIn.z+2*mt*t*b.z+t*t*pOut.z;
-      res.push([qx,qy,qz]);
+      let u=s/3,mu=1-u;
+      res.push([mu*mu*pIn.x+2*mu*u*b.x+u*u*pOut.x,mu*mu*pIn.y+2*mu*u*b.y+u*u*pOut.y,mu*mu*pIn.z+2*mu*u*b.z+u*u*pOut.z]);
     }
   }
   res.push(pts[pts.length-1]);
   return res;
 }
 
-function buildPipeMesh(rawPts,rad,mat,addClamps=!0,shaftEntry=!1){
+function buildPipeMesh(rawPts,rad,mat,addClamps=!0){
   let grp=new rt,up=new T(0,1,0),totLen=0;
-  let bendCount=Math.max(0,rawPts.length-2);
-  let clean=smoothPipePts(rawPts,.16);
+  let clean0=rawPts.filter((p,idx)=>!idx||Math.hypot(p[0]-rawPts[idx-1][0],p[1]-rawPts[idx-1][1],p[2]-rawPts[idx-1][2])>.01);
+  let bendCount=Math.max(0,clean0.length-2);
+  let clean=smoothPipePts(clean0,.14);
   for(let k=0;k<clean.length-1;k++){
     let p0=new T(...clean[k]),p1=new T(...clean[k+1]),d=p1.clone().sub(p0),len=d.length();
-    if(len<.006)continue;
+    if(len<.005)continue;
     totLen+=len;
     let cyl=new pt(new xi(rad,rad,len,8),mat);
     cyl.position.copy(p0).add(p1).multiplyScalar(.5);
     cyl.quaternion.setFromUnitVectors(up,d.clone().normalize());
     grp.add(cyl);
-    // Floor fixing clamps (Lochband) every ~1.35 m along straight floor sections
     if(addClamps&&Math.abs(p1.y-p0.y)<.02&&p0.y<.14&&len>.65){
       let nCl=Math.max(1,Math.floor(len/1.35));
       for(let c0=1;c0<=nCl;c0++){
-        let frac=c0/(nCl+1),cp=p0.clone().lerp(p1,frac);
-        let cl=new pt(new xi(rad*1.26,rad*1.26,.024,8),mPipeClamp);
-        cl.position.copy(cp);
-        cl.quaternion.setFromUnitVectors(up,d.clone().normalize());
-        grp.add(cl);
+        let cp=p0.clone().lerp(p1,c0/(nCl+1));
+        let cl=new pt(new xi(rad*1.25,rad*1.25,.024,8),mPipeClamp);
+        cl.position.copy(cp);cl.quaternion.setFromUnitVectors(up,d.clone().normalize());grp.add(cl);
       }
     }
   }
   for(let k=1;k<clean.length-1;k++){
     let sp=new pt(new Pi(rad*1.04,8,6),mat);
-    sp.position.set(...clean[k]);
-    grp.add(sp);
-  }
-  // Add flared shaft-mouth collar (Endtülle) where pipe starts cleanly at the shaft exit!
-  if(shaftEntry&&clean.length>=2){
-    let p0=new T(...clean[0]),p1=new T(...clean[1]),dir=p1.clone().sub(p0).normalize();
-    let collar=new pt(new xi(rad*1.32,rad*1.32,.032,10),mPipeClamp);
-    collar.position.copy(p0);
-    collar.quaternion.setFromUnitVectors(up,dir);
-    grp.add(collar);
+    sp.position.set(...clean[k]);grp.add(sp);
   }
   return{grp,len:totLen,bends:bendCount};
 }
 
-function regPipe(item,mesh){
+function regPipe(item,mesh,targetGrp=pipeGrp){
   mesh.name=item.id+" · "+item.label;
   mesh.traverse(ch=>{if(ch.isMesh){ch.userData.conduitItem=item.id;ch.renderOrder=38}});
-  pipeGrp.add(mesh);
+  targetGrp.add(mesh);
   item.mesh=mesh;
   pipeItems.push(item);
 }
 
-// 1) Power & Control Floor Conduits (M20 for K01/K03/K05/K06, M25 for Herd H01) — start cleanly OUTSIDE the shaft!
-for(let rt0 of l){
-  if(rt0.level!=="eg")continue;
-  let pts=rt0.points,floorPts=[];
-  for(let k=0;k<pts.length;k++){
-    let p=pts[k];
-    if(p[1]<.15){
-      floorPts.push([p[0],p[1],p[2]]);
-    } else if(floorPts.length){
-      let prev=floorPts[floorPts.length-1];
-      if(Math.hypot(p[0]-prev[0],p[2]-prev[2])<.02)floorPts.push([prev[0],Math.min(p[1],.22),prev[2]]);
-      break;
+// Helper: floor point slightly inside room in front of a device's wall!
+let devById=new Map(a.map(D=>[D.id,D]));
+function floorFoot(devId,yF=.024,inOff=.07){
+  let D=devById.get(devId);if(!D)return null;
+  let n=D.normal||[0,0,1];
+  return{
+    dev:D,
+    wall:[D.position[0],D.position[1],D.position[2]],
+    foot:[D.position[0]+n[0]*inOff,yF,D.position[2]+n[2]*inOff],
+    wallBase:[D.position[0],yF,D.position[2]]
+  };
+}
+
+// Build a clean Dose-zu-Dose floor pipe between two devices (down into floor -> optional corner -> up into target dose!)
+function addDoseToDose(circuit,fromId,toId,viaPts,cableType,desc,isHerd=!1){
+  let A0=floorFoot(fromId,isHerd?.028:.024,.07),B0p=floorFoot(toId,isHerd?.028:.024,.07);
+  if(!A0||!B0p)return;
+  let pts=[];
+  // Same X/Z vertical stack (e.g., switch right above socket)? Just a clean vertical wall conduit!
+  if(Math.hypot(A0.wall[0]-B0p.wall[0],A0.wall[2]-B0p.wall[2])<.08){
+    pts=[A0.wall,B0p.wall];
+  } else {
+    let fA=A0.foot,fB=B0p.foot;
+    pts.push(A0.wall,A0.wallBase,fA);
+    if(viaPts&&viaPts.length){
+      for(let vp of viaPts)pts.push([vp[0],fA[1],vp[1]]);
+    } else if(Math.abs(fA[0]-fB[0])>.08&&Math.abs(fA[2]-fB[2])>.08){
+      // Single clean 90° floor corner (no diagonal!)
+      pts.push([fB[0],fA[1],fA[2]]);
     }
+    pts.push(fB,B0p.wallBase,B0p.wall);
   }
-  let clipped=clipOutsideShaft(floorPts);
-  if(clipped.length<2)continue;
-  let startsAtShaft=Math.abs(clipped[0][0]-2.74)<.05||Math.abs(clipped[0][0]-3.36)<.05;
-  let isHerd=rt0.circuit==="H01",isCtrl=rt0.kind==="control",isK06Riser=rt0.circuit==="K06"&&(rt0.description||"").includes("Steigleitung");
-  let rad=isHerd?.029:.023,mat=isHerd?mPipeM25H:mPipeM20;
-  let built=buildPipeMesh(clipped,rad,mat,!0,startsAtShaft);
-  if(built.len<.14)continue;
+  let rad=isHerd?.027:.021,mat=isHerd?mPipeM25H:mPipeM20;
+  let built=buildPipeMesh(pts,rad,mat,!0);
   let id="ROHR-"+String(++pipeIdSeq).padStart(2,"0");
-  let pipeType=isHerd?"Leerrohr M25 (≥ 750 N)":"Leerrohr M20 (≥ 750 N)";
-  let cableType=isHerd?"NYM-J 5×2,5 mm²":(isCtrl||isK06Riser)?"NYM-J 5×1,5 mm²":"NYM-J 3×1,5 mm²";
   regPipe({
-    id,label:pipeType,pipeSize:isHerd?"M25":"M20",kind:isHerd?"pipe-m25-herd":"pipe-m20",
-    circuit:rt0.circuit,cableType,length:Lp(built.len),bends:built.bends,
-    desc:rt0.description,
-    note:`Druckfestes Boden-Leerrohr (${isHerd?"Ø 25 mm":"Ø 20 mm"}, ≥ 750 N) mit weichen Bögen (${built.bends} Bogen/Bögen). ${startsAtShaft?"Startet knickfrei mit Endtülle am Schachtausgang (im Schacht selbst liegen nur freie Kabel). ":""}Kabel darin: ${cableType}.`
+    id,label:isHerd?"Leerrohr M25 (≥ 750 N)":"Leerrohr M20 (≥ 750 N)",
+    pipeSize:isHerd?"M25":"M20",kind:isHerd?"pipe-m25-herd":"pipe-m20",
+    circuit,cableType,length:Lp(built.len),bends:built.bends,
+    desc:`${fromId} → ${toId}`+(desc?" · "+desc:""),
+    note:`Durchgehendes Dose-zu-Dose-Leerrohr (${isHerd?"M25":"M20"} ≥ 750 N, ${built.bends} Bögen) ohne T-Abzweige im Boden. Klemmen nur zugänglich in den Dosen! Kabel: ${cableType}.`
   },built.grp);
 }
 
-// 2) 3 Dedicated Separate LAN Floor Conduits (M25 >= 750 N, Cat.7 Duplex) — start cleanly OUTSIDE shaft with minimal bends!
-const lanPipeDefs=[
-  {
-    id:"ROHR-LAN-01",circuit:"K03",devId:"EG-WZ-SD05",desc:"LAN-Bodenrohr TV-Platz Wohnzimmer (EG-WZ-SD05)",
-    pts:[[3.36,.022,.48],[5.78,.022,.48],[5.78,.022,6.00],[5.65,.022,6.00],[5.65,1.35,6.00]],
-    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab rechtem Schachtausgang (im Schacht freiliegend, kein Konflikt mit Fallrohr!) mit minimalen weiten Bögen direkt bis TV-Platz EG-WZ-SD05."
-  },
-  {
-    id:"ROHR-LAN-02",circuit:"K05",devId:"EG-BÜ-SD03",desc:"LAN-Bodenrohr Büro rechts (EG-BÜ-SD03)",
-    pts:[[2.74,.022,.48],[.48,.022,.48],[.48,.022,4.64],[.47,.30,4.64]],
-    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab linkem Schachtausgang mit nur 1 weiten Bodenbogen direkt bis Büro-Anschluss EG-BÜ-SD03."
-  },
-  {
-    id:"ROHR-LAN-03",circuit:"K05",devId:"EG-BÜ-SD06",desc:"LAN-Bodenrohr Büro Ecke (EG-BÜ-SD06)",
-    pts:[[2.74,.022,.54],[.54,.022,.54],[.54,.022,7.62],[.63,.022,7.72],[.63,.30,7.72]],
-    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab linkem Schachtausgang mit minimalen weiten Bögen direkt bis Büro-Anschluss EG-BÜ-SD06."
+// Helper: Visible Shaft Wall Breakthrough (sleeve + magenta rings on BOTH sides of shaft wall!)
+function addShaftBreakthrough(circuit,side,zPos,yPos,isM25,desc){
+  let isRight=side==="R",wx=isRight?3.34:2.7612,tW=isRight?.10:.075;
+  let rad=isM25?.031:.025,depth=tW+.07;
+  let grp=new rt;
+  grp.position.set(wx,yPos,zPos);
+  // Sleeve through shaft wall
+  let slv=new pt(new xi(rad,rad,depth,12),mPipeClamp);
+  slv.rotation.z=Math.PI/2;grp.add(slv);
+  // Visible magenta rings on BOTH inside (shaft) and outside (kitchen/dining) wall faces!
+  for(let sd of[-1,1]){
+    let rg=new pt(new Rr(rad+.004,rad+.022,18),mHoleRing);
+    rg.rotation.y=Math.PI/2;
+    rg.position.set(sd*(tW/2+.008),0,0);
+    grp.add(rg);
   }
-];
-for(let lp of lanPipeDefs){
-  let built=buildPipeMesh(lp.pts,.026,mPipeM25L,!0,!0);
+  let id="DB-SH-"+String(++pipeIdSeq).padStart(2,"0");
   regPipe({
-    id:lp.id,label:"Leerrohr M25 · LAN (≥ 750 N)",pipeSize:"M25",kind:"pipe-m25-lan",
-    circuit:lp.circuit,cableType:"Cat.7 Duplex (2 Ports)",length:Lp(built.len),bends:built.bends,
-    desc:lp.desc,note:lp.note
+    id,label:`Rohrdurchbruch Schacht (${isM25?"M25":"M20"})`,
+    pipeSize:isM25?"M25":"M20",kind:isM25?"pipe-m25-herd":"pipe-m20",
+    circuit,cableType:isM25?"NYM-J 5×2,5 mm²":"NYM-J 3×1,5 / 5×1,5 mm²",length:Lp(depth),bends:0,
+    desc:`Schachtwand ${isRight?"Ost (Esszimmer)":"West (Küche)"} · ${desc}`,
+    note:`Sichtbarer Rohrdurchbruch durch die ${isRight?"rechte":"linke"} Schachtwand auf Bodenhöhe (${Math.round(yPos*100)} cm). Das Leerrohr beginnt hier mit Endtülle (im Schacht selbst liegen nur freie Kabel).`
+  },grp);
+}
+
+// Helper: Main Feed Pipe from Shaft Exit -> Light-Switch Verteiler (or Stove) with visible shaft breakthrough!
+function addShaftFeed(circuit,side,zExit,toId,viaPts,cableType,isHerd=!1,desc=""){
+  let yF=isHerd?.028:.024,xExit=side==="R"?3.36:2.74;
+  addShaftBreakthrough(circuit,side,zExit,yF,isHerd,`${circuit} → ${toId}`);
+  let B0p=floorFoot(toId,yF,.07);if(!B0p)return;
+  let pts=[[xExit,yF,zExit]];
+  if(viaPts&&viaPts.length){for(let vp of viaPts)pts.push([vp[0],yF,vp[1]]);}
+  pts.push(B0p.foot,B0p.wallBase,B0p.wall);
+  let rad=isHerd?.027:.021,mat=isHerd?mPipeM25H:mPipeM20;
+  let built=buildPipeMesh(pts,rad,mat,!0);
+  let id="ROHR-"+circuit+"-ZUL";
+  regPipe({
+    id,label:isHerd?"Stamm-Leerrohr M25 (≥ 750 N)":"Stamm-Leerrohr M20 (≥ 750 N)",
+    pipeSize:isHerd?"M25":"M20",kind:isHerd?"pipe-m25-herd":"pipe-m20",
+    circuit,cableType,length:Lp(built.len),bends:built.bends,
+    desc:`Schachtausgang → ${toId} (Kreis-Verteiler)`+(desc?" · "+desc:""),
+    note:`Direktes Stamm-Leerrohr vom Schachtausgang ohne Abzweige bis in die Verteiler-Elektronikdose ${toId} (${built.bends} Bögen). Kabel: ${cableType}.`
   },built.grp);
 }
 
-let _=D=>a.filter(U=>U.type===D).length,L={groups:mn.length,circuits:mn.length,routes:l.length,sockets:_("socket"),socketOutlets:a.reduce((D,U)=>D+(U.outlets||0),0),outlets:a.reduce((D,U)=>D+(U.outlets||0),0),switches:_("switch"),lights:_("light"),appliances:_("appliance"),connections:_("appliance"),panels:1,devices:a.length},T0=new Map(a.map(D=>[D.id,D])),K1=D=>g.category==="all"?!0:g.category==="lighting"?D==="light"||D==="switch":g.category==="sockets"?D==="socket":D==="appliance",v=D=>D.circuit==="FEED"?!0:g.category==="all"?!0:D.deviceIds?D.deviceIds.some(U=>K1(T0.get(U)?.type)):K1(D.type),E=D=>D==="FEED"||g.circuit==="all"||g.circuit===D;function I(D={}){Object.assign(g,D);let anyVis=!!g.visible||!!g.chases||!!g.conduits;r.visible=o.visible=ogG.visible=anyVis;for(let U of l)U.mesh.visible=!!g.visible&&!!g.routes&&E(U.circuit)&&v(U);for(let U of a)U.mesh.visible=!!g.visible&&(!!g.devices||U.type==="panel")&&E(U.circuit)&&v(U);for(let U of h)U.sprite.visible=!!g.visible&&!!g.labels&&U.device.mesh.visible;chGrp.kg.visible=chGrp.eg.visible=chGrp.og.visible=!!g.chases;for(let U of chItems)U.mesh.visible=!!g.chases&&(g.circuit==="all"||U.circuits.includes(g.circuit));pipeGrp.visible=!!g.conduits&&anyVis;let pipesSolid=!(!!g.visible&&!!g.routes);mPipeM20.opacity=pipesSolid?.94:.54;mPipeM25H.opacity=pipesSolid?.95:.66;mPipeM25L.opacity=pipesSolid?.96:.88;for(let U of pipeItems)U.mesh.visible=!!g.conduits&&(g.circuit==="all"||U.circuit===g.circuit);for(let U of[r,o,ogG])U.traverse(H=>{if(H.material){for(let O of Array.isArray(H.material)?H.material:[H.material])O.depthTest=!g.xray,O.depthWrite=!g.xray;H.renderOrder=g.xray?H.userData.electricalRoute?41:H.userData.chaseItem?43:H.userData.conduitItem?39:H.isSprite?50:46:2}})}function N(){let D=new Set,U=new Set,H=new Set;for(let O of[r,o,ogG])O.traverse(Q=>{if(Q.geometry&&D.add(Q.geometry),Q.material)for(let Y of Array.isArray(Q.material)?Q.material:[Q.material])U.add(Y)});for(let O of U)O.map&&H.add(O.map);D.forEach(O=>O.dispose()),U.forEach(O=>O.dispose()),H.forEach(O=>O.dispose())}return I(),{kg:r,eg:o,og:ogG,devices:a,routes:l,chases:chItems,chaseSelectable:chSelectable,conduits:pipeItems,circuits:mn,selectable:c,stats:L,meta:ks,setOptions:I,dispose:N}}var Yr=48,H0=Math.PI*2,V0=s=>Math.max(0,Math.min(1,s)),ci=s=>{let e=V0(s);return e*e*(3-2*e)},Dp=s=>(s%Yr+Yr)%Yr,dS=(s,e,t)=>s+Math.atan2(Math.sin(e-s),Math.cos(e-s))*t,on=(s,e,t=0)=>Math.sin(s/Yr*H0*e+t);function Np(s,e,{pause:t=6,hops:n=0,flight:i=!1}={}){let r=Math.floor(e/12),o=e-r*12,a=s[r],l=s[(r+1)%4],c=s[(r+3)%4],h=i&&r%2===1,u=i&&(r+3)%2===1,d=h?4:t,f=o>=d,p=V0((o-d)/(12-d));function x(I,N){let D=N[0]-I[0],U=N[1]-I[1],H=Math.hypot(D,U),O=-U/H*.65,Q=D/H*.65;return[[I[0]+D*.3+O,I[1]+U*.3+Q],[N[0]-D*.3+O,N[1]-U*.3+Q]]}let g=h?x(a,l)[0]:l,m=u?x(c,a)[1]:c,S=Math.atan2(g[0]-a[0],g[1]-a[1]),M=Math.atan2(a[0]-m[0],a[1]-m[1]),y=a[0],A=a[1],C=dS(M,S,ci((o-d+1.6)/1.6)),_=0,L=0,v=0,E=0;if(f)if(h){let I=ci(p),N=1-I,[D,U]=x(a,l);y=N*N*N*a[0]+3*N*N*I*D[0]+3*N*I*I*U[0]+I*I*I*l[0],A=N*N*N*a[1]+3*N*N*I*D[1]+3*N*I*I*U[1]+I*I*I*l[1];let H=3*N*N*(D[0]-a[0])+6*N*I*(U[0]-D[0])+3*I*I*(l[0]-U[0]),O=3*N*N*(D[1]-a[1])+6*N*I*(U[1]-D[1])+3*I*I*(l[1]-U[1]);C=Math.atan2(H,O),v=1.85*Math.pow(Math.sin(Math.PI*p),2),E=-.21*Math.sin(Math.PI*p)}else{let I=p*n,N=Math.min(n-1,Math.floor(I)),D=p===1?1:I-N;L=n?ci((D-.32)/.44):0;let U=n?(N+L)/n:ci(p);y=a[0]+(l[0]-a[0])*U,A=a[1]+(l[1]-a[1])*U,_=n?Math.sin(V0((D-.32)/.44)*Math.PI):0,C=S}return{x:y,z:A,yaw:C,local:o,rest:d,moving:f,progress:p,hop:_,load:n&&f&&!h?Math.sin(Math.PI*V0((p*n%1-.14)/.18))**2+.65*Math.sin(Math.PI*V0((p*n%1-.76)/.19))**2:0,distance:Math.hypot(a[0]-l[0],a[1]-l[1]),beat:L,altitude:v,bank:E,flies:h,index:r}}function G0({garden:s,mats:e,landHeight:t,ball:n0,add:i,branch:r,instances:o}){let a=[],hiSph=new Pi(1,20,14),n=(P,nm,mt,px,py,pz,sx,sy,sz)=>{let m=new pt(hiSph,mt);m.name=nm,m.castShadow=!0,m.receiveShadow=!0,m.position.set(px,py,pz),m.scale.set(sx,sy,sz),P.add(m);return m},mkM=(col,rg=.78,ex={})=>new Li({color:col,roughness:rg,metalness:0,...ex}),M={eyeGloss:mkM(1184278,.08,{metalness:.15}),glint:mkM(16777215,.1),catEye:mkM(9488196,.12,{metalness:.1}),amberEye:mkM(13474352,.12,{metalness:.1}),dogEye:mkM(4136219,.12),whisker:mkM(3485745,.6),catMain:mkM(14057536,.84),catStripe:mkM(10838562,.86),catCream:mkM(15984347,.88),foxRed:mkM(12867880,.85),foxDark:mkM(2761766,.86),foxCream:mkM(15787478,.88),sqRed:mkM(10638126,.85),sqBelly:mkM(15326410,.88),dogGold:mkM(14464354,.84),dogCream:mkM(15654346,.86),dogEar:mkM(12224844,.86),collar:mkM(11941432,.55),brass:mkM(14530380,.28,{metalness:.75}),tongue:mkM(14577538,.45),titCap:mkM(3235762,.76),titYellow:mkM(15258184,.82),titBack:mkM(7177042,.82),wpBlack:mkM(2171172,.78),wpWhite:mkM(15921902,.82),wpRed:mkM(13314608,.75),bfOrange:mkM(15364134,.5,{side:At}),bfBlack:mkM(2105376,.55,{side:At}),bfBlue:mkM(4686058,.42,{side:At}),bfBlueDark:mkM(2444948,.48,{side:At}),spineDark:mkM(5061676,.85)};function eye(P,sx,sy,sz,rad,mat=M.eyeGloss){n(P,"Auge",mat,sx,sy,sz,rad,rad*1.08,rad*.9);n(P,"Augenglanz",M.glint,sx+(sx<0?-.28:.28)*rad,sy+.32*rad,sz+.72*rad,rad*.32,rad*.32,rad*.22)}function l(_,L,v,E=[0,0,0]){let I=new rt;return I.name=L,I.userData.part=v,I.position.set(...E),_.add(I),I}function c(_,L,v,E=1,kind="animal"){let I=l(s,L,"animal");I.userData={kind:"animal",id:_,species:v,behavior:"looking"},I.scale.setScalar(E);let D={id:_,kind,species:v,root:I,duration:Yr,animatedNodes:[I],rig:{},time:0};return a.push(D),D}function h(_,L,v,E){let I=l(L,_.id+" \xB7 "+v,v,E);return _.animatedNodes.push(I),I}function u(_,L,v,E,I,N){let D=c(_,L,"Kaninchen",E,"rabbit"),U=D.root,H=h(D,U,"body",[0,.23,-.035]);n(H,"K\xF6rper",v,0,.025,.01,.175,.195,.285),n(H,"Brustfell",e.rabbitLight,0,-.015,.22,.125,.12,.11),n(H,"R\xFCckenrundung",v,0,.095,-.055,.155,.135,.21);for(let sd of[-1,1])n(H,"Oberschenkel",v,sd*.115,-.02,-.13,.105,.145,.155);let O=h(D,H,"tail",[0,.045,-.295]);n(O,"Schwanz",e.rabbitLight,0,0,0,.076,.078,.082),n(O,"Schwanzbausch",M.catCream,0,.025,-.03,.058,.058,.058);let Q=h(D,U,"head",[0,.35,.195]);n(Q,"Kaninchenkopf",v,0,.065,.01,.128,.132,.135);for(let sd of[-1,1])n(Q,"B\xE4ckchen",e.rabbitLight,sd*.065,.02,.095,.058,.048,.055);let Y=h(D,Q,"mouth",[0,.018,.13]);n(Y,"Schn\xE4uzchen",e.rabbitLight,0,0,0,.062,.034,.045);let pe=n(Q,"Nase",e.ear,0,.032,.166,.024,.018,.017);pe.userData.part="nose";for(let sd of[-1,1])for(let wy of[-.008,.006])r(Q,"Schnurrhaar",[sd*.05,.022+wy,.135],[sd*.135,.015+wy*2.2,.125],.0028,.0022,M.whisker,4);let ce=[],ge=[];for(let be of[-1,1]){let Ie=h(D,Q,"ear-"+(be<0?"left":"right"),[be*.056,.158,-.01]);n(Ie,"Langes Ohr",v,0,.135,0,.038,.195,.036),n(Ie,"Ohrspitze",v,0,.29,-.005,.024,.048,.022),n(Ie,"Ohrinnenseite",e.ear,0,.14,.025,.022,.135,.011);ce.push(Ie);eye(Q,be*.096,.085,.088,.021);let He=h(D,U,"front-foot-"+(be<0?"left":"right"),[be*.095,.065,.185]);n(He,"Vorderbein",v,0,.04,-.01,.046,.075,.048),n(He,"Vorderpfote",e.rabbitLight,0,-.022,.028,.048,.032,.072);ge.push(He);let De=h(D,U,"hind-foot-"+(be<0?"left":"right"),[be*.135,.052,-.145]);n(De,"Hinterpfote",e.rabbitLight,0,0,.02,.062,.036,.125);ge.push(De)}Object.assign(D.rig,{body:H,head:Q,mouth:Y,nose:pe,ears:ce,feet:ge,tail:O}),D.update=be=>{if(!Number.isFinite(be))return;D.time=be;let Ie=Dp(be+N),He=Np(I,Ie,{hops:4}),De=He.moving?0:ci(He.local/.8)*(1-ci((He.local-4.1)/.9)),re=on(Ie,184),he=He.hop,Ne=-.22*Math.sin(He.beat*H0)*he;U.position.set(He.x,t(He.x,He.z)+he*.17*E,He.z),U.rotation.set(0,He.yaw,0),H.position.y=.23-.022*De+.006*on(Ie,32)-.038*He.load+.017*he,H.rotation.x=.1*De+Ne,Q.position.set(0,.35-.21*De-.041*He.load+.014*he,.195+.035*De),Q.rotation.set(.8*De+Ne*.35+.025*De*re,.12*(1-De)*(1-he)*on(Ie,13),0),Y.rotation.set(.08*De*re,0,.035*De*on(Ie,138)),ce.forEach((ze,Pe)=>{let Qe=Pe===0?-1:1;ze.rotation.set(-.37*he+.13*He.load+.29*Math.max(0,on(Ie,8+Pe,Pe*2))**16+.06*on(Ie,17,Pe),0,-Qe*(.15+.03*on(Ie,11,Pe)))}),ge.forEach((ze,Pe)=>{let Qe=Pe%2===0;ze.position.y=(Qe?.065:.052)+he*(Qe?.06:.04),ze.rotation.x=he*(Qe?-.72:.58)*Math.cos(He.beat*Math.PI)}),pe.position.y=.032+.004*on(Ie,227),O.rotation.x=.13*he+.03*on(Ie,19),U.userData.behavior=He.moving?"hopping":De>.25?"grazing":"looking"}}u("rabbit-cream","Kaninchen auf dem Rasen",e.rabbitCream,1,[[1.4,11.3],[2.65,11.85],[2.25,13.2],[1.15,12.7]],0);u("rabbit-brown","Zweites Kaninchen",e.rabbitBrown,.88,[[4.1,13.3],[5.3,13.9],[4.85,15.2],[3.75,14.4]],7);let d=c("hedgehog","Kleiner Igel am Strauch","Igel",1,"hedgehog"),f=d.root,p=h(d,f,"body",[0,.148,0]);n(p,"Igelk\xF6rper",e.hedgehog,0,0,-.01,.175,.132,.235),n(p,"Igelbauch",e.spines,0,-.045,.02,.135,.075,.185);let x=h(d,f,"head",[0,.115,.185]);n(x,"Igelgesicht",e.spines,0,.008,.015,.092,.08,.11),n(x,"Igelschnauze",e.rabbitLight,0,-.012,.095,.046,.042,.068);let g=n(x,"Nase",M.eyeGloss,0,-.016,.155,.022,.02,.02);g.userData.part="nose";for(let _ of[-1,1])eye(x,_*.058,.032,.072,.014),n(x,"\xD6hrchen",e.spines,_*.088,.062,-.01,.026,.034,.018);let m=[],S=new vi(.011,.082,5);for(let _=0;_<160;_++){let L=_*2.399963,v=.12+.88*(_+.5)/160,E=Math.sqrt(1-v*v),I=new T(Math.cos(L)*E,v,Math.sin(L)*E).lerp(new T(0,.2,-.98),.28).normalize(),N=new It().setFromUnitVectors(new T(0,1,0),I),D=new Yt().setFromQuaternion(N);m.push({position:[Math.cos(L)*E*.168,-.008+v*.128,Math.sin(L)*E*.22-.018],scale:[1,1,1],rotation:[D.x,D.y,D.z],color:_%3?11245684:5851196})}o(p,"Igelstacheln",S,e.leaf,m);let Mf=[];for(let[_,L]of[[-.11,.12],[.11,.12],[-.11,-.14],[.11,-.14]]){let v=h(d,f,"foot-"+Mf.length,[_,.025,L]);n(v,"Igelpfote",M.spineDark,0,0,0,.032,.024,.054),Mf.push(v)}Object.assign(d.rig,{body:p,head:x,nose:g,feet:Mf}),d.update=_=>{if(!Number.isFinite(_))return;d.time=_;let L=Dp(_+2),v=Np([[-3.4,10.05],[-2.2,10.35],[-2.35,11.8],[-3.4,11.9]],L,{pause:3}),E=v.moving?Math.sin(Math.PI*v.progress):0,I=v.moving?0:ci(v.local/.4)*(1-ci((v.local-2.2)/.6));f.position.set(v.x,t(v.x,v.z),v.z),f.rotation.set(0,v.yaw,0),p.position.y=.148+.007*E*on(L,128),p.rotation.z=.03*E*on(L,64),x.position.y=.115-.026*I+.006*I*on(L,151),x.rotation.set(.24*I,on(L,18)*(.09+.18*I),0),Mf.forEach((N,D)=>{let U=Math.sin(ci(v.progress)*v.distance*H0/.15+[0,Math.PI,4.4,1.26][D]);N.position.y=.025+Math.max(0,U)*.026*E,N.position.z=(D<2?.12:-.14)+U*.038*E,N.rotation.x=U*.24*E}),f.userData.behavior=v.moving?"walking":"sniffing"};function y(_,L,style,E,I,sc=1){let sp=style==="tit"?"Blaumeise":style==="woodpecker"?"Buntspecht":"Rotkehlchen",N=c(_,L,sp,sc,"bird"),D=N.root,bodyM=style==="tit"?M.titBack:style==="woodpecker"?M.wpBlack:e.bird,breastM=style==="tit"?M.titYellow:style==="woodpecker"?M.wpWhite:e.birdBreast,wingM=style==="tit"?e.birdBlue:style==="woodpecker"?M.wpBlack:e.bird,headM=style==="tit"?M.wpWhite:style==="woodpecker"?M.wpWhite:e.bird,H=h(N,D,"body",[0,.165,0]);n(H,"Vogelk\xF6rper",bodyM,0,0,0,.098,.115,.155),n(H,"Vogelbrust",breastM,0,.008,.098,.082,.09,.065),n(H,"Bauch",style==="woodpecker"?M.wpRed:breastM,0,-.065,-.03,.07,.055,.095);let O=h(N,D,"head",[0,.245,.088]);n(O,"Vogelkopf",headM,0,.05,0,.076,.08,.082);if(style==="tit"){n(O,"Blaue Kappe",M.titCap,0,.095,-.005,.068,.045,.075),n(O,"Augenstreif",M.wpBlack,0,.055,.035,.078,.018,.048)}else if(style==="woodpecker"){n(O,"Scheitel",M.wpBlack,0,.096,.01,.064,.04,.07),n(O,"Roter Nacken",M.wpRed,0,.078,-.055,.052,.042,.042)}else{n(O,"Rote Kehle",e.birdBreast,0,.028,.055,.064,.052,.045)}for(let ge of[-1,1])eye(O,ge*.062,.064,.044,.013);let beakLen=style==="woodpecker"?.105:.072,Q=i(O,new vi(.022,beakLen,7),style==="woodpecker"?M.wpBlack:e.beak,"Schnabel",[0,.044,.082+beakLen*.35]);Q.rotation.x=Math.PI/2,Q.userData.part="beak";let Y=[],pe=[];for(let ge of[-1,1]){let be=h(N,H,"wing-"+(ge<0?"left":"right"),[ge*.078,.025,-.01]);n(be,"Fl\xFCgeldecke",wingM,ge*.115,0,-.015,.145,.026,.078);if(style==="woodpecker")n(be,"Wei\xDFer Fl\xFCgelfleck",M.wpWhite,ge*.13,.01,-.01,.085,.018,.048);for(let He=0;He<5;He++){let De=n(be,"Schwungfeder",He%2===0&&style==="woodpecker"?M.wpWhite:wingM,ge*(.195+He*.022),-.003,-.028-He*.027,.098,.014,.024);De.rotation.y=ge*(.16+He*.11)}Y.push(be);let Ie=h(N,D,"foot-"+(ge<0?"left":"right"),[ge*.034,.088,0]);r(Ie,"Vogelbein",[0,-.082,.032],[0,0,0],.008,.008,e.beak,6);for(let tz of[-.022,0,.022])r(Ie,"Zehe",[0,-.082,.02],[tz,-.082,.068],.005,.004,e.beak,5);pe.push(Ie)}let ce=h(N,H,"tail",[0,0,-.165]);for(let tf of[-1,0,1]){let fm=n(ce,"Schwanzfeder",wingM,tf*.024,0,-.04,.022,.015,.115);fm.rotation.y=tf*.14}Object.assign(N.rig,{body:H,head:O,beak:Q,wings:Y,feet:pe,tail:ce}),N.update=ge=>{if(!Number.isFinite(ge))return;N.time=ge;let be=Dp(ge+I),Ie=Np(E,be,{hops:5,flight:!0}),He=Ie.flies&&Ie.moving,De=He?ci(Ie.progress/.1)*(1-ci((Ie.progress-.9)/.1)):0,re=Ie.moving?0:ci(Ie.local/.65)*(1-ci((Ie.local-Ie.rest+1.2)/.7)),he=(.5+.5*on(be,style==="woodpecker"?140:84))**3*re*ci((on(be,17,I)+.54)*2);D.position.set(Ie.x,t(Ie.x,Ie.z)+Ie.altitude+Ie.hop*.065,Ie.z),D.rotation.set(0,Ie.yaw,Ie.bank),H.rotation.x=He?-.24*De*Math.cos(Ie.progress*Math.PI):he*.14,H.position.y=.165-.016*Ie.load+.004*on(be,48)*(1-De),O.position.set(0,.245-.135*he,.088+.024*he),O.rotation.set(1.02*he-.14*De,.2*on(be,11)*(1-De)*(1-he),0);let Ne=on(be,216,I)*(.48+.48*ci((on(be,21)+.4)*2))+.12;Y.forEach((ze,Pe)=>{let Qe=Pe===0?-1:1;ze.rotation.set(0,Qe*(1.32*(1-De)+.12*De),Qe*(-.15*(1-De)+De*Ne))}),pe.forEach((ze,Pe)=>{ze.position.y=.088+.046*De+.025*Ie.hop,ze.rotation.x=.88*De+Ie.hop*.42*on(be,96,Pe*Math.PI)}),ce.rotation.set(-.26+.22*he+.14*De+.06*on(be,24)*(1-De),0,0),D.userData.behavior=He?"flying":Ie.moving?"hopping":re>.2?"pecking":"looking"}}y("bird-robin","Rotkehlchen am Gartenweg","robin",[[8.4,12.15],[9.6,12.2],[8.8,15.3],[8.3,14.6]],0,1);y("bird-blue","Blaumeise neben dem Blumenbeet","tit",[[12.45,10.6],[13,10.8],[12.85,11.85],[12,11.8]],14,1);y("bird-woodpecker","Buntspecht am Vogelh\xE4uschen","woodpecker",[[-3.3,-3.3],[-2.2,-4.4],[-3.9,-5.2],[-4.1,-2.6]],21,1.15);function quad({id,name,species,scale=1,kind,path,offset=0,pause=5,coat,belly,accent,earIn,eyeMat,collar=!1,floppyEars=!1,bushyTail=!1,stripes=!1,snoutLen=.14,legLen=.34,bodyLen=.34,bodyR=.135}){let D=c(id,name,species,scale,kind),U=D.root,H=h(D,U,"body",[0,legLen+.06,0]);n(H,"Torso",coat,0,.02,0,bodyR,bodyR*1.04,bodyLen),n(H,"Brust",belly,0,-.01,bodyLen*.72,bodyR*.85,bodyR*.9,bodyLen*.36),n(H,"Bauch",belly,0,-.06,0,bodyR*.78,bodyR*.62,bodyLen*.68);if(stripes)for(let sz of[-.16,-.06,.04,.14])n(H,"Fellstreifen",accent,0,.06,sz,bodyR*1.01,bodyR*.62,.028);if(collar){let colT=new Ir(bodyR*.76,.02,8,18),cm=i(H,colT,M.collar,"Halsband",[0,.085,bodyLen*.74]);cm.rotation.x=Math.PI*.35;n(H,"Marke",M.brass,0,-.02,bodyLen*.96,.024,.028,.012)}let neck=h(D,H,"neck",[0,.11,bodyLen*.72]);n(neck,"Hals",coat,0,.06,.02,bodyR*.62,bodyR*.82,bodyR*.65);let Q=h(D,neck,"head",[0,.145,.075]);n(Q,"Kopf",coat,0,.02,0,bodyR*.86,bodyR*.82,bodyR*.9);if(species==="Rotfuchs")for(let sd of[-1,1])n(Q,"Wange",belly,sd*.065,-.018,.04,.055,.045,.065);n(Q,"Schnauze",species==="Katze"?belly:coat,0,-.018,bodyR*.82+snoutLen*.25,bodyR*.48,bodyR*.42,snoutLen);n(Q,"Nase",species==="Katze"?earIn:M.eyeGloss,0,.002,bodyR*.85+snoutLen*.95,.026,.02,.02);if(collar)n(Q,"Zunge",M.tongue,0,-.058,bodyR*.88+snoutLen*.55,.026,.032,.016);for(let sd of[-1,1]){eye(Q,sd*bodyR*.52,.042,bodyR*.64,.022,eyeMat);if(floppyEars){let er=h(D,Q,"ear-"+(sd<0?"l":"r"),[sd*bodyR*.78,.055,-.01]);n(er,"Schlappohr",accent,sd*.02,-.075,.015,.036,.105,.065)}else{let er=h(D,Q,"ear-"+(sd<0?"l":"r"),[sd*bodyR*.52,.095,-.02]);let ec=i(er,new vi(.044,.115,7),coat,"Ohr",[0,.05,0]);ec.rotation.z=-sd*.16;if(species==="Rotfuchs")i(er,new vi(.026,.05,6),accent,"Ohrspitze",[sd*.01,.095,0]);else n(er,"Ohrinnenseite",earIn,0,.038,.024,.02,.052,.012)}if(species==="Katze")for(let wy of[-.012,.004,.02])r(Q,"Schnurrhaar",[sd*.05,-.015+wy,.13],[sd*.18,-.02+wy*1.6,.12],.0028,.0022,M.whisker,4)}let ears=D.animatedNodes.filter(q=>q.userData.part?.startsWith("ear-")),legs=[],legCoords=[[-bodyR*.62,bodyLen*.58],[bodyR*.62,bodyLen*.58],[-bodyR*.66,-bodyLen*.56],[bodyR*.66,-bodyLen*.56]];legCoords.forEach(([lx,lz],li)=>{let lg=h(D,H,"leg-"+li,[lx,-.04,lz]),isF=li<2;n(lg,"Oberschenkel",coat,0,-legLen*.22,0,.048*(isF?.95:1.15),legLen*.32,.056*(isF?.95:1.15));let pawCol=species==="Rotfuchs"?accent:belly;let shin=h(D,lg,"shin-"+li,[0,-legLen*.44,0]);n(shin,"Unterschenkel",species==="Rotfuchs"?accent:coat,0,-legLen*.18,isF?.006:-.008,.034,legLen*.32,.038);n(shin,"Pfote",pawCol,0,-legLen*.5,.022,.042,.026,.056);legs.push({lg,shin})});let t1=h(D,H,"tail-1",[0,.05,-bodyLen*.92]),t2=h(D,t1,"tail-2",[0,.055,-.13]),t3=h(D,t2,"tail-3",[0,.055,-.13]);let tr=bushyTail?.062:.032;n(t1,"Schwanzansatz",coat,0,.025,-.065,tr*.82,tr*.85,.095);n(t2,"Schwanzmitte",coat,0,.025,-.065,tr*1.12,tr*1.12,.11);n(t3,"Schwanzspitze",bushyTail?belly:accent,0,.025,-.07,tr*.92,tr*.92,.105);Object.assign(D.rig,{body:H,neck,head:Q,legs:legs.map(x=>x.lg),tail:[t1,t2,t3]}),D.update=tm=>{if(!Number.isFinite(tm))return;D.time=tm;let L=Dp(tm+offset),v=Np(path,L,{pause}),mv=v.moving?Math.sin(Math.PI*v.progress):0,gaitFreq=species==="Golden Retriever"?56:44;U.position.set(v.x,t(v.x,v.z),v.z),U.rotation.set(0,v.yaw,0);let stride=collar?.62:.54,phase=ci(v.progress)*v.distance*H0/stride,drive=ci(mv*3),sway=Math.sin(phase)*drive,sniff=(1-drive)*Math.max(0,on(L,7))**4;
+// === A) 5 MAIN SHAFT-TO-SWITCH / STOVE FEED PIPES (visible shaft breakthroughs!) ===
+addShaftFeed("K01","R",.36,"EG-EZ-LS01",[[4.54,.36]],"NYM-J 3×1,5 mm²",!1,"Küche + Essen Hauptzuleitung");
+addShaftFeed("K03","R",.45,"EG-WZ-LS01",[[5.87,.45]],"NYM-J 3×1,5 mm²",!1,"Wohnzimmer Hauptzuleitung (+Shelly XL)");
+addShaftFeed("K06","R",.54,"EG-FL-LS01",[[3.62,.54],[3.62,6.99]],"NYM-J 3×1,5 mm²",!1,"Flur EG/OG Hauptzuleitung");
+addShaftFeed("H01","L",.36,"AN-KF",[[1.68,.36]],"NYM-J 5×2,5 mm²",!0,"Herd Drehstrom-Zuleitung");
+addShaftFeed("K05","L",.46,"EG-WC-LS01",[[1.76,.46],[1.76,3.49]],"NYM-J 3×1,5 mm²",!1,"WC + Büro Hauptzuleitung");
+
+// === B) DOSE-TO-DOSE CHAINS FROM EACH SWITCH VERTEILER (ZERO T-STUBS IN FLOOR!) ===
+// K01: Dining chain (from EG-EZ-LS01 -> SD01 -> SD02 -> SD03 -> SD04)
+addDoseToDose("K01","EG-EZ-LS01","EG-EZ-SD01",[],"NYM-J 3×1,5 mm²","Direkt unter Schalter");
+addDoseToDose("K01","EG-EZ-SD01","EG-EZ-SD02",[[5.84,3.48]],"NYM-J 3×1,5 mm²","Esszimmer Südost");
+addDoseToDose("K01","EG-EZ-SD02","EG-EZ-SD03",[],"NYM-J 3×1,5 mm²","Esszimmer Ostwand");
+addDoseToDose("K01","EG-EZ-SD03","EG-EZ-SD04",[[3.52,.66]],"NYM-J 3×1,5 mm²","Esszimmer Nord");
+// K01: Kitchen chain (from EG-EZ-LS01 -> SD06 -> SD07 -> SD05 -> SD04 -> SD01 -> SD03 -> SD02)
+addDoseToDose("K01","EG-EZ-LS01","EG-KÜ-SD06",[[2.98,3.42]],"NYM-J 3×1,5 mm²","Abzweig Küche Spülwand");
+addDoseToDose("K01","EG-KÜ-SD06","EG-KÜ-SD07",[],"NYM-J 3×1,5 mm²","Küche Spülwand");
+addDoseToDose("K01","EG-KÜ-SD07","EG-KÜ-SD05",[[.40,2.98]],"NYM-J 3×1,5 mm²","Küche Westwand");
+addDoseToDose("K01","EG-KÜ-SD05","EG-KÜ-SD04",[],"NYM-J 3×1,5 mm²","Küche Fenster");
+addDoseToDose("K01","EG-KÜ-SD04","EG-KÜ-SD01",[[.40,.40]],"NYM-J 3×1,5 mm²","Küche Arbeitswand links");
+addDoseToDose("K01","EG-KÜ-SD01","EG-KÜ-SD03",[],"NYM-J 3×1,5 mm²","Dunstabzug mittig");
+addDoseToDose("K01","EG-KÜ-SD03","EG-KÜ-SD02",[],"NYM-J 3×1,5 mm²","Küche Arbeitswand rechts");
+
+// K03: Living room wall-unit side (from EG-WZ-LS01 -> SD08 -> SD09 -> SD10 -> SD11 -> SD06 -> SD05)
+addDoseToDose("K03","EG-WZ-LS01","EG-WZ-SD08",[],"NYM-J 3×1,5 mm²","Wohnzimmer Nord-Mittelwand");
+addDoseToDose("K03","EG-WZ-SD08","EG-WZ-SD09",[[9.73,3.84]],"NYM-J 3×1,5 mm²","Wohnzimmer Ostwand");
+addDoseToDose("K03","EG-WZ-SD09","EG-WZ-SD10",[],"NYM-J 3×1,5 mm²","Wohnzimmer Ostwand Süd");
+addDoseToDose("K03","EG-WZ-SD10","EG-WZ-SD11",[[9.73,7.64]],"NYM-J 3×1,5 mm²","Wohnzimmer Südwand");
+addDoseToDose("K03","EG-WZ-SD11","EG-WZ-SD06",[[5.73,7.64]],"NYM-J 3×1,5 mm²","Wohnzimmer Westwand TV");
+addDoseToDose("K03","EG-WZ-SD06","EG-WZ-SD05",[],"NYM-J 3×1,5 mm²","Direkt hoch zum TV-Platz");
+// K03: Living room fireplace side (from EG-WZ-LS01 -> SD01 -> SD02 -> SD04)
+addDoseToDose("K03","EG-WZ-LS01","EG-WZ-SD01",[[6.70,3.82]],"NYM-J 3×1,5 mm²","Kaminseite Nordwand");
+addDoseToDose("K03","EG-WZ-SD01","EG-WZ-SD02",[],"NYM-J 3×1,5 mm²","Kaminseite Fensterwand");
+addDoseToDose("K03","EG-WZ-SD02","EG-WZ-SD04",[[9.73,.40]],"NYM-J 3×1,5 mm²","Kaminseite Ostwand");
+
+// K05: WC + Office (from EG-WC-LS01 -> WC-SD01 & -> EG-BÜ-LS01 -> clockwise around office!)
+addDoseToDose("K05","EG-WC-LS01","EG-WC-SD01",[[1.58,4.25]],"NYM-J 3×1,5 mm²","WC Steckdose");
+addDoseToDose("K05","EG-WC-LS01","EG-BÜ-LS01",[[1.76,5.80]],"NYM-J 5×1,5 mm²","Verbindung WC-Verteiler → Büro-Verteiler");
+addDoseToDose("K05","EG-BÜ-LS01","EG-BÜ-SD01",[],"NYM-J 3×1,5 mm²","Direkt unter Büroschalter");
+addDoseToDose("K05","EG-BÜ-SD01","EG-BÜ-SD07",[],"NYM-J 3×1,5 mm²","Büro Ostwand");
+addDoseToDose("K05","EG-BÜ-SD07","EG-BÜ-SD02",[[3.04,7.64]],"NYM-J 3×1,5 mm²","Büro Südwand");
+addDoseToDose("K05","EG-BÜ-SD02","EG-BÜ-SD06",[],"NYM-J 3×1,5 mm²","Büro Südwand West");
+addDoseToDose("K05","EG-BÜ-SD06","EG-BÜ-SD05",[[.40,7.64]],"NYM-J 3×1,5 mm²","Büro Westwand");
+addDoseToDose("K05","EG-BÜ-SD05","EG-BÜ-SD04",[],"NYM-J 3×1,5 mm²","Büro Westwand Fenster");
+addDoseToDose("K05","EG-BÜ-SD04","EG-BÜ-SD03",[[.40,4.72]],"NYM-J 3×1,5 mm²","Büro Nordwand West");
+addDoseToDose("K05","EG-BÜ-SD03","EG-BÜ-SD08",[[2.61,4.72]],"NYM-J 3×1,5 mm²","Büro Nordwand");
+
+// K06: Hallway EG (from EG-FL-LS01 -> SD03 -> SD02 -> SD01 -> SD04 -> OG stairwell riser!)
+addDoseToDose("K06","EG-FL-LS01","EG-FL-SD03",[],"NYM-J 3×1,5 mm²","Direkt unter Flurschalter");
+addDoseToDose("K06","EG-FL-SD03","EG-FL-SD02",[[3.38,4.71]],"NYM-J 3×1,5 mm²","Flur Nord-Mitte");
+addDoseToDose("K06","EG-FL-SD02","EG-FL-SD01",[[2.91,3.33]],"NYM-J 3×1,5 mm²","Flur Nordwest");
+addDoseToDose("K06","EG-FL-SD01","EG-FL-SD04",[[4.46,3.33]],"NYM-J 3×1,5 mm²","Flur Richtung Wohnzimmer");
+{
+  // K06 OG riser pipe from EG-FL-SD04 (or EG-FL-LS01) to stairwell wall (5.472, 4.62)
+  let f0=floorFoot("EG-FL-SD04",.024,.07);
+  if(f0){
+    let pts=[f0.wall,f0.wallBase,f0.foot,[5.472,.024,3.82],[5.472,.024,4.62],[5.472,2.55,4.62]];
+    let built=buildPipeMesh(pts,.021,mPipeM20,!0);
+    regPipe({id:"ROHR-K06-OG",label:"Steigrohr M20 → OG (≥ 750 N)",pipeSize:"M20",kind:"pipe-m20",circuit:"K06",cableType:"NYM-J 5×1,5 mm²",length:Lp(built.len),bends:built.bends,desc:"Flur EG → Treppenwand-Steigleitung ins OG",note:"Führt Dauerphase + 2 Korrespondierende für Flur OG durch den Deckendurchbruch an der Treppenwand."},built.grp);
+  }
+}
+
+// H01: Stove bridge AN-KF -> AN-BO
+addDoseToDose("H01","AN-KF","AN-BO",[],"NYM-J 5×2,5 mm²","Verbindung Kochfeld → Backofen",!0);
+
+// === C) 3 LAN CABLES DIRECTLY FROM BASEMENT UP THROUGH FLOOR-SLAB PENETRATIONS (ZERO HORIZONTAL EG FLOOR LAN PIPES!) ===
+const lanDirectDefs=[
+  {id:"LAN-01",circuit:"K03",devId:"EG-WZ-SD05",desc:"LAN TV-Platz Wohnzimmer (EG-WZ-SD05)",kgY:2.04,kgPts:[[3.44,1.40,2.35],[3.44,2.04,2.35],[3.44,2.04,6.00],[5.72,2.04,6.00],[5.72,C,6.00]],hole:[5.72,6.00]},
+  {id:"LAN-02",circuit:"K05",devId:"EG-BÜ-SD03",desc:"LAN Büro Seitenwand (EG-BÜ-SD03)",kgY:2.08,kgPts:[[3.44,1.40,2.40],[3.44,2.08,2.40],[3.44,2.08,4.72],[.47,2.08,4.72],[.47,C,4.72]],hole:[.47,4.72]},
+  {id:"LAN-03",circuit:"K05",devId:"EG-BÜ-SD06",desc:"LAN Büro Südwand (EG-BÜ-SD06)",kgY:2.12,kgPts:[[3.44,1.40,2.45],[3.44,2.12,2.45],[3.44,2.12,7.64],[.63,2.12,7.64],[.63,C,7.64]],hole:[.63,7.64]}
+];
+for(let ld of lanDirectDefs){
+  let D=devById.get(ld.devId);if(!D)continue;
+  // 1) Basement ceiling M25 conduit (in KG!)
+  let builtKg=buildPipeMesh(ld.kgPts,.024,mPipeM25L,!1);
+  regPipe({
+    id:"ROHR-"+ld.id+"-KG",label:"LAN-Rohr M25 Kellerdecke",pipeSize:"M25",kind:"pipe-m25-lan",
+    circuit:ld.circuit,cableType:"Cat.7 Duplex (2 Ports)",length:Lp(builtKg.len),bends:builtKg.bends,
+    desc:ld.desc+" (Keller-Zuleitung)",
+    note:"Läuft Aufputz unter der Kellerdecke ab Patchfeld/UV-EG bis direkt unter die LAN-Dose und stößt dort senkrecht durch einen Deckendurchbruch (Ø 30 mm) ins EG."
+  },builtKg.grp,pipeGrpKg);
+
+  // 2) Short vertical EG riser from floor-slab breakthrough straight up into the LAN box!
+  let egPts=[[ld.hole[0],0,ld.hole[1]],[ld.hole[0],.03,ld.hole[1]],[D.position[0],.03,D.position[2]],[D.position[0],D.position[1],D.position[2]]];
+  let builtEg=buildPipeMesh(egPts,.024,mPipeM25L,!1);
+  regPipe({
+    id:"ROHR-"+ld.id+"-EG",label:"LAN-Stichrohr M25 aus Keller",pipeSize:"M25",kind:"pipe-m25-lan",
+    circuit:ld.circuit,cableType:"Cat.7 Duplex (2 Ports)",length:Lp(builtEg.len),bends:builtEg.bends,
+    desc:ld.desc+" (Deckendurchbruch KG → EG)",
+    note:"Kommt direkt senkrecht aus dem Keller durch einen Ø 30-mm-Deckendurchbruch hoch in die LAN-Dose – null horizontales LAN-Rohr im EG-Fußboden!"
+  },builtEg.grp,pipeGrp);
+
+  // 3) Visible magenta floor-slab breakthrough marker (BOTH on EG floor AND on KG ceiling!)
+  let mkHole=(targetG,yPos)=>{
+    let hg=new rt;hg.position.set(ld.hole[0],yPos,ld.hole[1]);
+    let cy=new pt(new xi(.028,.028,.06,12),mHoleRing);hg.add(cy);
+    let rg=new pt(new Rr(.032,.054,20),mHoleRing);rg.rotation.x=Math.PI/2;rg.position.y=.015;hg.add(rg);
+    return hg;
+  };
+  let hEg=mkHole(pipeGrp,.006),hKg=mkHole(pipeGrpKg,t.basement-.01);
+  regPipe({
+    id:"DB-"+ld.id,label:"Deckendurchbruch LAN (KG → EG)",pipeSize:"Ø 30 mm",kind:"pipe-m25-lan",
+    circuit:ld.circuit,cableType:"Cat.7 Duplex im M25-Rohr",length:Lp(t.slab),bends:0,
+    desc:`Kernbohrung KG → EG unter ${ld.devId}`,
+    note:`Senkrechter Deckendurchbruch (Ø 30 mm) direkt aus dem Keller hoch zur Netzwerkdose ${ld.devId}. Spart langes horizontales LAN-Bodenrohr im EG!`
+  },hEg,pipeGrp);
+  pipeGrpKg.add(hKg);
+  // Also register in chItems so it appears in the Baustellen Schlitze & Bohrlöcher list & CSV!
+  let chH=mkHole(chGrp.eg,.008);
+  regCh({id:"DB-"+ld.id,kind:"penetration",label:"Deckendurchbruch LAN (KG→EG)",level:"eg",wallId:`Decke KG→EG unter ${ld.devId}`,holes:1,yMin:0,yMax:0,circuits:[ld.circuit],position:[Lp(ld.hole[0]),0,Lp(ld.hole[1])],note:`Ø 30 mm Kernbohrung aus Kellerdecke direkt unter LAN-Dose ${ld.devId} (${ld.desc}).`},chH);
+}
+
+let _=D=>a.filter(U=>U.type===D).length,L={groups:mn.length,circuits:mn.length,routes:l.length,sockets:_("socket"),socketOutlets:a.reduce((D,U)=>D+(U.outlets||0),0),outlets:a.reduce((D,U)=>D+(U.outlets||0),0),switches:_("switch"),lights:_("light"),appliances:_("appliance"),connections:_("appliance"),panels:1,devices:a.length},T0=new Map(a.map(D=>[D.id,D])),K1=D=>g.category==="all"?!0:g.category==="lighting"?D==="light"||D==="switch":g.category==="sockets"?D==="socket":D==="appliance",v=D=>D.circuit==="FEED"?!0:g.category==="all"?!0:D.deviceIds?D.deviceIds.some(U=>K1(T0.get(U)?.type)):K1(D.type),E=D=>D==="FEED"||g.circuit==="all"||g.circuit===D;function I(D={}){Object.assign(g,D);let anyVis=!!g.visible||!!g.chases||!!g.conduits;r.visible=o.visible=ogG.visible=anyVis;for(let U of l)U.mesh.visible=!!g.visible&&!!g.routes&&E(U.circuit)&&v(U);for(let U of a)U.mesh.visible=!!g.visible&&(!!g.devices||U.type==="panel")&&E(U.circuit)&&v(U);for(let U of h)U.sprite.visible=!!g.visible&&!!g.labels&&U.device.mesh.visible;chGrp.kg.visible=chGrp.eg.visible=chGrp.og.visible=!!g.chases;for(let U of chItems)U.mesh.visible=!!g.chases&&(g.circuit==="all"||U.circuits.includes(g.circuit));pipeGrp.visible=pipeGrpKg.visible=!!g.conduits&&anyVis;let pipesSolid=!(!!g.visible&&!!g.routes);mPipeM20.opacity=pipesSolid?.94:.54;mPipeM25H.opacity=pipesSolid?.95:.66;mPipeM25L.opacity=pipesSolid?.96:.88;for(let U of pipeItems)U.mesh.visible=!!g.conduits&&(g.circuit==="all"||U.circuit===g.circuit);for(let U of[r,o,ogG])U.traverse(H=>{if(H.material){for(let O of Array.isArray(H.material)?H.material:[H.material])O.depthTest=!g.xray,O.depthWrite=!g.xray;H.renderOrder=g.xray?H.userData.electricalRoute?41:H.userData.chaseItem?43:H.userData.conduitItem?39:H.isSprite?50:46:2}})}function N(){let D=new Set,U=new Set,H=new Set;for(let O of[r,o,ogG])O.traverse(Q=>{if(Q.geometry&&D.add(Q.geometry),Q.material)for(let Y of Array.isArray(Q.material)?Q.material:[Q.material])U.add(Y)});for(let O of U)O.map&&H.add(O.map);D.forEach(O=>O.dispose()),U.forEach(O=>O.dispose()),H.forEach(O=>O.dispose())}return I(),{kg:r,eg:o,og:ogG,devices:a,routes:l,chases:chItems,chaseSelectable:chSelectable,conduits:pipeItems,circuits:mn,selectable:c,stats:L,meta:ks,setOptions:I,dispose:N}}var Yr=48,H0=Math.PI*2,V0=s=>Math.max(0,Math.min(1,s)),ci=s=>{let e=V0(s);return e*e*(3-2*e)},Dp=s=>(s%Yr+Yr)%Yr,dS=(s,e,t)=>s+Math.atan2(Math.sin(e-s),Math.cos(e-s))*t,on=(s,e,t=0)=>Math.sin(s/Yr*H0*e+t);function Np(s,e,{pause:t=6,hops:n=0,flight:i=!1}={}){let r=Math.floor(e/12),o=e-r*12,a=s[r],l=s[(r+1)%4],c=s[(r+3)%4],h=i&&r%2===1,u=i&&(r+3)%2===1,d=h?4:t,f=o>=d,p=V0((o-d)/(12-d));function x(I,N){let D=N[0]-I[0],U=N[1]-I[1],H=Math.hypot(D,U),O=-U/H*.65,Q=D/H*.65;return[[I[0]+D*.3+O,I[1]+U*.3+Q],[N[0]-D*.3+O,N[1]-U*.3+Q]]}let g=h?x(a,l)[0]:l,m=u?x(c,a)[1]:c,S=Math.atan2(g[0]-a[0],g[1]-a[1]),M=Math.atan2(a[0]-m[0],a[1]-m[1]),y=a[0],A=a[1],C=dS(M,S,ci((o-d+1.6)/1.6)),_=0,L=0,v=0,E=0;if(f)if(h){let I=ci(p),N=1-I,[D,U]=x(a,l);y=N*N*N*a[0]+3*N*N*I*D[0]+3*N*I*I*U[0]+I*I*I*l[0],A=N*N*N*a[1]+3*N*N*I*D[1]+3*N*I*I*U[1]+I*I*I*l[1];let H=3*N*N*(D[0]-a[0])+6*N*I*(U[0]-D[0])+3*I*I*(l[0]-U[0]),O=3*N*N*(D[1]-a[1])+6*N*I*(U[1]-D[1])+3*I*I*(l[1]-U[1]);C=Math.atan2(H,O),v=1.85*Math.pow(Math.sin(Math.PI*p),2),E=-.21*Math.sin(Math.PI*p)}else{let I=p*n,N=Math.min(n-1,Math.floor(I)),D=p===1?1:I-N;L=n?ci((D-.32)/.44):0;let U=n?(N+L)/n:ci(p);y=a[0]+(l[0]-a[0])*U,A=a[1]+(l[1]-a[1])*U,_=n?Math.sin(V0((D-.32)/.44)*Math.PI):0,C=S}return{x:y,z:A,yaw:C,local:o,rest:d,moving:f,progress:p,hop:_,load:n&&f&&!h?Math.sin(Math.PI*V0((p*n%1-.14)/.18))**2+.65*Math.sin(Math.PI*V0((p*n%1-.76)/.19))**2:0,distance:Math.hypot(a[0]-l[0],a[1]-l[1]),beat:L,altitude:v,bank:E,flies:h,index:r}}function G0({garden:s,mats:e,landHeight:t,ball:n0,add:i,branch:r,instances:o}){let a=[],hiSph=new Pi(1,20,14),n=(P,nm,mt,px,py,pz,sx,sy,sz)=>{let m=new pt(hiSph,mt);m.name=nm,m.castShadow=!0,m.receiveShadow=!0,m.position.set(px,py,pz),m.scale.set(sx,sy,sz),P.add(m);return m},mkM=(col,rg=.78,ex={})=>new Li({color:col,roughness:rg,metalness:0,...ex}),M={eyeGloss:mkM(1184278,.08,{metalness:.15}),glint:mkM(16777215,.1),catEye:mkM(9488196,.12,{metalness:.1}),amberEye:mkM(13474352,.12,{metalness:.1}),dogEye:mkM(4136219,.12),whisker:mkM(3485745,.6),catMain:mkM(14057536,.84),catStripe:mkM(10838562,.86),catCream:mkM(15984347,.88),foxRed:mkM(12867880,.85),foxDark:mkM(2761766,.86),foxCream:mkM(15787478,.88),sqRed:mkM(10638126,.85),sqBelly:mkM(15326410,.88),dogGold:mkM(14464354,.84),dogCream:mkM(15654346,.86),dogEar:mkM(12224844,.86),collar:mkM(11941432,.55),brass:mkM(14530380,.28,{metalness:.75}),tongue:mkM(14577538,.45),titCap:mkM(3235762,.76),titYellow:mkM(15258184,.82),titBack:mkM(7177042,.82),wpBlack:mkM(2171172,.78),wpWhite:mkM(15921902,.82),wpRed:mkM(13314608,.75),bfOrange:mkM(15364134,.5,{side:At}),bfBlack:mkM(2105376,.55,{side:At}),bfBlue:mkM(4686058,.42,{side:At}),bfBlueDark:mkM(2444948,.48,{side:At}),spineDark:mkM(5061676,.85)};function eye(P,sx,sy,sz,rad,mat=M.eyeGloss){n(P,"Auge",mat,sx,sy,sz,rad,rad*1.08,rad*.9);n(P,"Augenglanz",M.glint,sx+(sx<0?-.28:.28)*rad,sy+.32*rad,sz+.72*rad,rad*.32,rad*.32,rad*.22)}function l(_,L,v,E=[0,0,0]){let I=new rt;return I.name=L,I.userData.part=v,I.position.set(...E),_.add(I),I}function c(_,L,v,E=1,kind="animal"){let I=l(s,L,"animal");I.userData={kind:"animal",id:_,species:v,behavior:"looking"},I.scale.setScalar(E);let D={id:_,kind,species:v,root:I,duration:Yr,animatedNodes:[I],rig:{},time:0};return a.push(D),D}function h(_,L,v,E){let I=l(L,_.id+" \xB7 "+v,v,E);return _.animatedNodes.push(I),I}function u(_,L,v,E,I,N){let D=c(_,L,"Kaninchen",E,"rabbit"),U=D.root,H=h(D,U,"body",[0,.23,-.035]);n(H,"K\xF6rper",v,0,.025,.01,.175,.195,.285),n(H,"Brustfell",e.rabbitLight,0,-.015,.22,.125,.12,.11),n(H,"R\xFCckenrundung",v,0,.095,-.055,.155,.135,.21);for(let sd of[-1,1])n(H,"Oberschenkel",v,sd*.115,-.02,-.13,.105,.145,.155);let O=h(D,H,"tail",[0,.045,-.295]);n(O,"Schwanz",e.rabbitLight,0,0,0,.076,.078,.082),n(O,"Schwanzbausch",M.catCream,0,.025,-.03,.058,.058,.058);let Q=h(D,U,"head",[0,.35,.195]);n(Q,"Kaninchenkopf",v,0,.065,.01,.128,.132,.135);for(let sd of[-1,1])n(Q,"B\xE4ckchen",e.rabbitLight,sd*.065,.02,.095,.058,.048,.055);let Y=h(D,Q,"mouth",[0,.018,.13]);n(Y,"Schn\xE4uzchen",e.rabbitLight,0,0,0,.062,.034,.045);let pe=n(Q,"Nase",e.ear,0,.032,.166,.024,.018,.017);pe.userData.part="nose";for(let sd of[-1,1])for(let wy of[-.008,.006])r(Q,"Schnurrhaar",[sd*.05,.022+wy,.135],[sd*.135,.015+wy*2.2,.125],.0028,.0022,M.whisker,4);let ce=[],ge=[];for(let be of[-1,1]){let Ie=h(D,Q,"ear-"+(be<0?"left":"right"),[be*.056,.158,-.01]);n(Ie,"Langes Ohr",v,0,.135,0,.038,.195,.036),n(Ie,"Ohrspitze",v,0,.29,-.005,.024,.048,.022),n(Ie,"Ohrinnenseite",e.ear,0,.14,.025,.022,.135,.011);ce.push(Ie);eye(Q,be*.096,.085,.088,.021);let He=h(D,U,"front-foot-"+(be<0?"left":"right"),[be*.095,.065,.185]);n(He,"Vorderbein",v,0,.04,-.01,.046,.075,.048),n(He,"Vorderpfote",e.rabbitLight,0,-.022,.028,.048,.032,.072);ge.push(He);let De=h(D,U,"hind-foot-"+(be<0?"left":"right"),[be*.135,.052,-.145]);n(De,"Hinterpfote",e.rabbitLight,0,0,.02,.062,.036,.125);ge.push(De)}Object.assign(D.rig,{body:H,head:Q,mouth:Y,nose:pe,ears:ce,feet:ge,tail:O}),D.update=be=>{if(!Number.isFinite(be))return;D.time=be;let Ie=Dp(be+N),He=Np(I,Ie,{hops:4}),De=He.moving?0:ci(He.local/.8)*(1-ci((He.local-4.1)/.9)),re=on(Ie,184),he=He.hop,Ne=-.22*Math.sin(He.beat*H0)*he;U.position.set(He.x,t(He.x,He.z)+he*.17*E,He.z),U.rotation.set(0,He.yaw,0),H.position.y=.23-.022*De+.006*on(Ie,32)-.038*He.load+.017*he,H.rotation.x=.1*De+Ne,Q.position.set(0,.35-.21*De-.041*He.load+.014*he,.195+.035*De),Q.rotation.set(.8*De+Ne*.35+.025*De*re,.12*(1-De)*(1-he)*on(Ie,13),0),Y.rotation.set(.08*De*re,0,.035*De*on(Ie,138)),ce.forEach((ze,Pe)=>{let Qe=Pe===0?-1:1;ze.rotation.set(-.37*he+.13*He.load+.29*Math.max(0,on(Ie,8+Pe,Pe*2))**16+.06*on(Ie,17,Pe),0,-Qe*(.15+.03*on(Ie,11,Pe)))}),ge.forEach((ze,Pe)=>{let Qe=Pe%2===0;ze.position.y=(Qe?.065:.052)+he*(Qe?.06:.04),ze.rotation.x=he*(Qe?-.72:.58)*Math.cos(He.beat*Math.PI)}),pe.position.y=.032+.004*on(Ie,227),O.rotation.x=.13*he+.03*on(Ie,19),U.userData.behavior=He.moving?"hopping":De>.25?"grazing":"looking"}}u("rabbit-cream","Kaninchen auf dem Rasen",e.rabbitCream,1,[[1.4,11.3],[2.65,11.85],[2.25,13.2],[1.15,12.7]],0);u("rabbit-brown","Zweites Kaninchen",e.rabbitBrown,.88,[[4.1,13.3],[5.3,13.9],[4.85,15.2],[3.75,14.4]],7);let d=c("hedgehog","Kleiner Igel am Strauch","Igel",1,"hedgehog"),f=d.root,p=h(d,f,"body",[0,.148,0]);n(p,"Igelk\xF6rper",e.hedgehog,0,0,-.01,.175,.132,.235),n(p,"Igelbauch",e.spines,0,-.045,.02,.135,.075,.185);let x=h(d,f,"head",[0,.115,.185]);n(x,"Igelgesicht",e.spines,0,.008,.015,.092,.08,.11),n(x,"Igelschnauze",e.rabbitLight,0,-.012,.095,.046,.042,.068);let g=n(x,"Nase",M.eyeGloss,0,-.016,.155,.022,.02,.02);g.userData.part="nose";for(let _ of[-1,1])eye(x,_*.058,.032,.072,.014),n(x,"\xD6hrchen",e.spines,_*.088,.062,-.01,.026,.034,.018);let m=[],S=new vi(.011,.082,5);for(let _=0;_<160;_++){let L=_*2.399963,v=.12+.88*(_+.5)/160,E=Math.sqrt(1-v*v),I=new T(Math.cos(L)*E,v,Math.sin(L)*E).lerp(new T(0,.2,-.98),.28).normalize(),N=new It().setFromUnitVectors(new T(0,1,0),I),D=new Yt().setFromQuaternion(N);m.push({position:[Math.cos(L)*E*.168,-.008+v*.128,Math.sin(L)*E*.22-.018],scale:[1,1,1],rotation:[D.x,D.y,D.z],color:_%3?11245684:5851196})}o(p,"Igelstacheln",S,e.leaf,m);let Mf=[];for(let[_,L]of[[-.11,.12],[.11,.12],[-.11,-.14],[.11,-.14]]){let v=h(d,f,"foot-"+Mf.length,[_,.025,L]);n(v,"Igelpfote",M.spineDark,0,0,0,.032,.024,.054),Mf.push(v)}Object.assign(d.rig,{body:p,head:x,nose:g,feet:Mf}),d.update=_=>{if(!Number.isFinite(_))return;d.time=_;let L=Dp(_+2),v=Np([[-3.4,10.05],[-2.2,10.35],[-2.35,11.8],[-3.4,11.9]],L,{pause:3}),E=v.moving?Math.sin(Math.PI*v.progress):0,I=v.moving?0:ci(v.local/.4)*(1-ci((v.local-2.2)/.6));f.position.set(v.x,t(v.x,v.z),v.z),f.rotation.set(0,v.yaw,0),p.position.y=.148+.007*E*on(L,128),p.rotation.z=.03*E*on(L,64),x.position.y=.115-.026*I+.006*I*on(L,151),x.rotation.set(.24*I,on(L,18)*(.09+.18*I),0),Mf.forEach((N,D)=>{let U=Math.sin(ci(v.progress)*v.distance*H0/.15+[0,Math.PI,4.4,1.26][D]);N.position.y=.025+Math.max(0,U)*.026*E,N.position.z=(D<2?.12:-.14)+U*.038*E,N.rotation.x=U*.24*E}),f.userData.behavior=v.moving?"walking":"sniffing"};function y(_,L,style,E,I,sc=1){let sp=style==="tit"?"Blaumeise":style==="woodpecker"?"Buntspecht":"Rotkehlchen",N=c(_,L,sp,sc,"bird"),D=N.root,bodyM=style==="tit"?M.titBack:style==="woodpecker"?M.wpBlack:e.bird,breastM=style==="tit"?M.titYellow:style==="woodpecker"?M.wpWhite:e.birdBreast,wingM=style==="tit"?e.birdBlue:style==="woodpecker"?M.wpBlack:e.bird,headM=style==="tit"?M.wpWhite:style==="woodpecker"?M.wpWhite:e.bird,H=h(N,D,"body",[0,.165,0]);n(H,"Vogelk\xF6rper",bodyM,0,0,0,.098,.115,.155),n(H,"Vogelbrust",breastM,0,.008,.098,.082,.09,.065),n(H,"Bauch",style==="woodpecker"?M.wpRed:breastM,0,-.065,-.03,.07,.055,.095);let O=h(N,D,"head",[0,.245,.088]);n(O,"Vogelkopf",headM,0,.05,0,.076,.08,.082);if(style==="tit"){n(O,"Blaue Kappe",M.titCap,0,.095,-.005,.068,.045,.075),n(O,"Augenstreif",M.wpBlack,0,.055,.035,.078,.018,.048)}else if(style==="woodpecker"){n(O,"Scheitel",M.wpBlack,0,.096,.01,.064,.04,.07),n(O,"Roter Nacken",M.wpRed,0,.078,-.055,.052,.042,.042)}else{n(O,"Rote Kehle",e.birdBreast,0,.028,.055,.064,.052,.045)}for(let ge of[-1,1])eye(O,ge*.062,.064,.044,.013);let beakLen=style==="woodpecker"?.105:.072,Q=i(O,new vi(.022,beakLen,7),style==="woodpecker"?M.wpBlack:e.beak,"Schnabel",[0,.044,.082+beakLen*.35]);Q.rotation.x=Math.PI/2,Q.userData.part="beak";let Y=[],pe=[];for(let ge of[-1,1]){let be=h(N,H,"wing-"+(ge<0?"left":"right"),[ge*.078,.025,-.01]);n(be,"Fl\xFCgeldecke",wingM,ge*.115,0,-.015,.145,.026,.078);if(style==="woodpecker")n(be,"Wei\xDFer Fl\xFCgelfleck",M.wpWhite,ge*.13,.01,-.01,.085,.018,.048);for(let He=0;He<5;He++){let De=n(be,"Schwungfeder",He%2===0&&style==="woodpecker"?M.wpWhite:wingM,ge*(.195+He*.022),-.003,-.028-He*.027,.098,.014,.024);De.rotation.y=ge*(.16+He*.11)}Y.push(be);let Ie=h(N,D,"foot-"+(ge<0?"left":"right"),[ge*.034,.088,0]);r(Ie,"Vogelbein",[0,-.082,.032],[0,0,0],.008,.008,e.beak,6);for(let tz of[-.022,0,.022])r(Ie,"Zehe",[0,-.082,.02],[tz,-.082,.068],.005,.004,e.beak,5);pe.push(Ie)}let ce=h(N,H,"tail",[0,0,-.165]);for(let tf of[-1,0,1]){let fm=n(ce,"Schwanzfeder",wingM,tf*.024,0,-.04,.022,.015,.115);fm.rotation.y=tf*.14}Object.assign(N.rig,{body:H,head:O,beak:Q,wings:Y,feet:pe,tail:ce}),N.update=ge=>{if(!Number.isFinite(ge))return;N.time=ge;let be=Dp(ge+I),Ie=Np(E,be,{hops:5,flight:!0}),He=Ie.flies&&Ie.moving,De=He?ci(Ie.progress/.1)*(1-ci((Ie.progress-.9)/.1)):0,re=Ie.moving?0:ci(Ie.local/.65)*(1-ci((Ie.local-Ie.rest+1.2)/.7)),he=(.5+.5*on(be,style==="woodpecker"?140:84))**3*re*ci((on(be,17,I)+.54)*2);D.position.set(Ie.x,t(Ie.x,Ie.z)+Ie.altitude+Ie.hop*.065,Ie.z),D.rotation.set(0,Ie.yaw,Ie.bank),H.rotation.x=He?-.24*De*Math.cos(Ie.progress*Math.PI):he*.14,H.position.y=.165-.016*Ie.load+.004*on(be,48)*(1-De),O.position.set(0,.245-.135*he,.088+.024*he),O.rotation.set(1.02*he-.14*De,.2*on(be,11)*(1-De)*(1-he),0);let Ne=on(be,216,I)*(.48+.48*ci((on(be,21)+.4)*2))+.12;Y.forEach((ze,Pe)=>{let Qe=Pe===0?-1:1;ze.rotation.set(0,Qe*(1.32*(1-De)+.12*De),Qe*(-.15*(1-De)+De*Ne))}),pe.forEach((ze,Pe)=>{ze.position.y=.088+.046*De+.025*Ie.hop,ze.rotation.x=.88*De+Ie.hop*.42*on(be,96,Pe*Math.PI)}),ce.rotation.set(-.26+.22*he+.14*De+.06*on(be,24)*(1-De),0,0),D.userData.behavior=He?"flying":Ie.moving?"hopping":re>.2?"pecking":"looking"}}y("bird-robin","Rotkehlchen am Gartenweg","robin",[[8.4,12.15],[9.6,12.2],[8.8,15.3],[8.3,14.6]],0,1);y("bird-blue","Blaumeise neben dem Blumenbeet","tit",[[12.45,10.6],[13,10.8],[12.85,11.85],[12,11.8]],14,1);y("bird-woodpecker","Buntspecht am Vogelh\xE4uschen","woodpecker",[[-3.3,-3.3],[-2.2,-4.4],[-3.9,-5.2],[-4.1,-2.6]],21,1.15);function quad({id,name,species,scale=1,kind,path,offset=0,pause=5,coat,belly,accent,earIn,eyeMat,collar=!1,floppyEars=!1,bushyTail=!1,stripes=!1,snoutLen=.14,legLen=.34,bodyLen=.34,bodyR=.135}){let D=c(id,name,species,scale,kind),U=D.root,H=h(D,U,"body",[0,legLen+.06,0]);n(H,"Torso",coat,0,.02,0,bodyR,bodyR*1.04,bodyLen),n(H,"Brust",belly,0,-.01,bodyLen*.72,bodyR*.85,bodyR*.9,bodyLen*.36),n(H,"Bauch",belly,0,-.06,0,bodyR*.78,bodyR*.62,bodyLen*.68);if(stripes)for(let sz of[-.16,-.06,.04,.14])n(H,"Fellstreifen",accent,0,.06,sz,bodyR*1.01,bodyR*.62,.028);if(collar){let colT=new Ir(bodyR*.76,.02,8,18),cm=i(H,colT,M.collar,"Halsband",[0,.085,bodyLen*.74]);cm.rotation.x=Math.PI*.35;n(H,"Marke",M.brass,0,-.02,bodyLen*.96,.024,.028,.012)}let neck=h(D,H,"neck",[0,.11,bodyLen*.72]);n(neck,"Hals",coat,0,.06,.02,bodyR*.62,bodyR*.82,bodyR*.65);let Q=h(D,neck,"head",[0,.145,.075]);n(Q,"Kopf",coat,0,.02,0,bodyR*.86,bodyR*.82,bodyR*.9);if(species==="Rotfuchs")for(let sd of[-1,1])n(Q,"Wange",belly,sd*.065,-.018,.04,.055,.045,.065);n(Q,"Schnauze",species==="Katze"?belly:coat,0,-.018,bodyR*.82+snoutLen*.25,bodyR*.48,bodyR*.42,snoutLen);n(Q,"Nase",species==="Katze"?earIn:M.eyeGloss,0,.002,bodyR*.85+snoutLen*.95,.026,.02,.02);if(collar)n(Q,"Zunge",M.tongue,0,-.058,bodyR*.88+snoutLen*.55,.026,.032,.016);for(let sd of[-1,1]){eye(Q,sd*bodyR*.52,.042,bodyR*.64,.022,eyeMat);if(floppyEars){let er=h(D,Q,"ear-"+(sd<0?"l":"r"),[sd*bodyR*.78,.055,-.01]);n(er,"Schlappohr",accent,sd*.02,-.075,.015,.036,.105,.065)}else{let er=h(D,Q,"ear-"+(sd<0?"l":"r"),[sd*bodyR*.52,.095,-.02]);let ec=i(er,new vi(.044,.115,7),coat,"Ohr",[0,.05,0]);ec.rotation.z=-sd*.16;if(species==="Rotfuchs")i(er,new vi(.026,.05,6),accent,"Ohrspitze",[sd*.01,.095,0]);else n(er,"Ohrinnenseite",earIn,0,.038,.024,.02,.052,.012)}if(species==="Katze")for(let wy of[-.012,.004,.02])r(Q,"Schnurrhaar",[sd*.05,-.015+wy,.13],[sd*.18,-.02+wy*1.6,.12],.0028,.0022,M.whisker,4)}let ears=D.animatedNodes.filter(q=>q.userData.part?.startsWith("ear-")),legs=[],legCoords=[[-bodyR*.62,bodyLen*.58],[bodyR*.62,bodyLen*.58],[-bodyR*.66,-bodyLen*.56],[bodyR*.66,-bodyLen*.56]];legCoords.forEach(([lx,lz],li)=>{let lg=h(D,H,"leg-"+li,[lx,-.04,lz]),isF=li<2;n(lg,"Oberschenkel",coat,0,-legLen*.22,0,.048*(isF?.95:1.15),legLen*.32,.056*(isF?.95:1.15));let pawCol=species==="Rotfuchs"?accent:belly;let shin=h(D,lg,"shin-"+li,[0,-legLen*.44,0]);n(shin,"Unterschenkel",species==="Rotfuchs"?accent:coat,0,-legLen*.18,isF?.006:-.008,.034,legLen*.32,.038);n(shin,"Pfote",pawCol,0,-legLen*.5,.022,.042,.026,.056);legs.push({lg,shin})});let t1=h(D,H,"tail-1",[0,.05,-bodyLen*.92]),t2=h(D,t1,"tail-2",[0,.055,-.13]),t3=h(D,t2,"tail-3",[0,.055,-.13]);let tr=bushyTail?.062:.032;n(t1,"Schwanzansatz",coat,0,.025,-.065,tr*.82,tr*.85,.095);n(t2,"Schwanzmitte",coat,0,.025,-.065,tr*1.12,tr*1.12,.11);n(t3,"Schwanzspitze",bushyTail?belly:accent,0,.025,-.07,tr*.92,tr*.92,.105);Object.assign(D.rig,{body:H,neck,head:Q,legs:legs.map(x=>x.lg),tail:[t1,t2,t3]}),D.update=tm=>{if(!Number.isFinite(tm))return;D.time=tm;let L=Dp(tm+offset),v=Np(path,L,{pause}),mv=v.moving?Math.sin(Math.PI*v.progress):0,gaitFreq=species==="Golden Retriever"?56:44;U.position.set(v.x,t(v.x,v.z),v.z),U.rotation.set(0,v.yaw,0);let stride=collar?.62:.54,phase=ci(v.progress)*v.distance*H0/stride,drive=ci(mv*3),sway=Math.sin(phase)*drive,sniff=(1-drive)*Math.max(0,on(L,7))**4;
  H.position.y=legLen*.94+.066+.009*Math.sin(2*phase)*drive+.003*on(L,24);H.rotation.x=-.018*sway;H.rotation.z=.032*sway;
  neck.rotation.set(.13-.07*drive+.38*sniff,0,0);Q.rotation.set(.06*on(L,16)-.06*drive+.27*sniff,.27*on(L,9)*(1-.78*drive),.14*(1-drive)*on(L,6));
  for(let [j,ear] of ears.entries())ear.rotation.x=(collar?.19*sway:.32*Math.max(0,on(L,7+j,j))**12);
@@ -5625,19 +5720,20 @@ function computeCablePlan(cid="all"){
     });
   }
 
-  // Add dedicated Cat.7 LAN runs (in separate M25 750N floor conduits from UV/Schacht to the 3 marked LAN sockets!)
+  // Add 3 direct basement-to-EG LAN runs (along KG ceiling + vertical Ø30mm slab breakthrough straight up into each LAN socket!)
   const lanTargets=[
-    {id:"LAN-01",circuit:"K03",devId:"EG-WZ-SD05",room:"Wohnzimmer · TV-Platz",floorM:10.4,totalM:14.2,note:"Eigenes M25-Bodenrohr (DIN 18015 Pflicht, austauschbar) ab Keller/Schacht bis TV-Platz (10–20 cm Abstand zu 230 V)."},
-    {id:"LAN-02",circuit:"K05",devId:"EG-BÜ-SD03",room:"Büro · Seitenwand rechts",floorM:8.2,totalM:12.0,note:"Eigenes M25-Bodenrohr ab Keller/Schacht bis Büro-Anschluss EG-BÜ-SD03 (Duplex Cat.7 für 2 Ports)."},
-    {id:"LAN-03",circuit:"K05",devId:"EG-BÜ-SD06",room:"Büro · Fenster-/Ecke",floorM:11.6,totalM:15.4,note:"Eigenes M25-Bodenrohr ab Keller/Schacht bis Büro-Anschluss EG-BÜ-SD06 (Duplex Cat.7 für 2 Ports)."}
+    {id:"LAN-01",circuit:"K03",devId:"EG-WZ-SD05",room:"Wohnzimmer · TV-Platz",kgM:7.2,egM:1.4,note:"Direkt an Kellerdecke (M25 Aufputz) + Deckendurchbruch KG→EG direkt unter TV-Platz (0 m horizontales LAN-Rohr im EG-Boden!)."},
+    {id:"LAN-02",circuit:"K05",devId:"EG-BÜ-SD03",room:"Büro · Seitenwand rechts",kgM:6.4,egM:.4,note:"Direkt an Kellerdecke (M25 Aufputz) + Deckendurchbruch KG→EG direkt unter EG-BÜ-SD03 (Cat.7 Duplex)."},
+    {id:"LAN-03",circuit:"K05",devId:"EG-BÜ-SD06",room:"Büro · Fenster-/Ecke",kgM:9.2,egM:.4,note:"Direkt an Kellerdecke (M25 Aufputz) + Deckendurchbruch KG→EG direkt unter EG-BÜ-SD06 (Cat.7 Duplex)."}
   ];
   for(const ln of lanTargets){
     if(cid!=="all"&&ln.circuit!==cid)continue;
+    const tot=ln.kgM+ln.egM;
     rows.push({
-      id:ln.id,circuit:ln.circuit,level:"KG → EG",desc:`Netzwerk-Zuleitung ${ln.devId} (${ln.room})`,
-      cable:"Cat.7 Duplex",cKey:"clan",conduit:"M25 (750 N) separat",rKey:"cm25",
-      netM:ln.totalM,cableM:ln.totalM+1.5,floorM:ln.floorM,
-      m20M:0,m25M:ln.floorM+.6,
+      id:ln.id,circuit:ln.circuit,level:"KG → Durchbruch EG",desc:`Netzwerk-Zuleitung ${ln.devId} (${ln.room})`,
+      cable:"Cat.7 Duplex",cKey:"clan",conduit:"M25 Kellerdecke + Durchbruch",rKey:"cm25",
+      netM:tot,cableM:tot+1.5,floorM:0,
+      m20M:0,m25M:ln.kgM+ln.egM,
       note:ln.note
     });
   }
@@ -5790,7 +5886,7 @@ function printCablesDoc(){
   w.document.write(
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title>`+
     `<style>body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1f2e34;margin:18px;line-height:1.4;font-size:12px}h1{font-size:19px;margin:0 0 4px}h2{font-size:14.5px;margin:16px 0 7px}.sub{color:#5a6b6f;margin:0 0 12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.c{border:1px solid #cbd5ce;border-radius:8px;padding:9px 11px}.c strong{font-size:17px;display:block;margin:2px 0}.note{background:#f3f7fa;border-left:4px solid #0f8b8d;padding:8px 11px;margin-bottom:12px}table{width:100%;border-collapse:collapse;margin-bottom:12px}th,td{border:1px solid #d4dcd6;padding:5px 7px;text-align:left;vertical-align:top}th{background:#edf2ea;font-weight:700}td.n,th.n{text-align:center;white-space:nowrap}@media print{body{margin:8mm}}</style>`+
-    `</head><body><h1>${esc(title)}</h1><p class="sub">Verlegung im EG-Fußboden mit druckfesten Leerrohren (≥ 750 N) · Erstellt aus Hausmodell v35</p>`+
+    `</head><body><h1>${esc(title)}</h1><p class="sub">Verlegung im EG-Fußboden mit druckfesten Leerrohren (≥ 750 N) · Erstellt aus Hausmodell v36</p>`+
     `<div class="cards">`+
       `<div class="c">NYM-J 3×1,5 mm²<strong>${Wp(t.c315,0)} m</strong>Bestellung (+15 %): ${ceilRing(t.c315,50)} m</div>`+
       `<div class="c">NYM-J 5×1,5 mm²<strong>${Wp(t.c515,0)} m</strong>Bestellung (+15 %): ${ceilRing(t.c515,50)} m</div>`+
@@ -6012,7 +6108,7 @@ function printBoxesDoc(){
   w.document.write(
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title>`+
     `<style>body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1f2e34;margin:20px;line-height:1.4;font-size:12.5px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}.sub{color:#5a6b6f;margin:0 0 14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.c{border:1px solid #cbd5ce;border-radius:8px;padding:10px 12px}.c strong{font-size:18px;display:block;margin:2px 0}.note{background:#f3f7fa;border-left:4px solid #1e6fd9;padding:8px 11px;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #d4dcd6;padding:6px 8px;text-align:left;vertical-align:top}th{background:#edf2ea;font-weight:700}td.n,th.n{text-align:center;white-space:nowrap}@media print{body{margin:8mm}}</style>`+
-    `</head><body><h1>${esc(title)}</h1><p class="sub">Unterputz-Dosen (UP) nach 3 Größen · Erstellt aus Hausmodell v35</p>`+
+    `</head><body><h1>${esc(title)}</h1><p class="sub">Unterputz-Dosen (UP) nach 3 Größen · Erstellt aus Hausmodell v36</p>`+
     `<div class="cards">`+
       `<div class="c">Größe 1 · Flach (Ø 68 × 45 mm)<strong>${t.s} Stk.</strong>Empf. Bestellung (+10 %): ${Math.ceil(t.s*1.1)} Stk.</div>`+
       `<div class="c">Größe 2 · Tief (Ø 68 × 61–66 mm)<strong>${t.m} Stk.</strong>Empf. Bestellung (+12 %): ${Math.ceil(t.m*1.12)} Stk.</div>`+
