@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Begehbares Three.js-Hausmodell mit Keller, Erdgeschoss und Dachgeschoss, aufgebaut nach den bereitgestellten Grundrissen.">
-  <title>Hausmodell · v30</title>
+  <title>Hausmodell · v31</title>
   <style>:root{color-scheme:light;--ink:#24343c;--muted:#69767b;--accent:#a65740;--accent-dark:#89452f;--accent-soft:#f5e9e3;--line:#dce1df;--paper:#fffefa;--canvas:#e9edeb;--header:74px;--footer:34px;--shadow:0 10px 40px #26383c14;--radius:15px;font-family:Inter,"Segoe UI",Arial,sans-serif;font-synthesis:none}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -189,7 +189,7 @@ body[data-mode=walk] #crosshair,body[data-mode=fly] #crosshair{display:block}
 .electrical-key{display:flex;flex-wrap:wrap;gap:7px 13px;font-size:14px;line-height:1.3}
 .electrical-key>span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .electrical-key i{display:inline-block;width:17px;height:4px;border-radius:3px;flex-shrink:0}
-.key-k01{background:var(--c-k01)}.key-k02{background:var(--c-k02)}.key-k03{background:var(--c-k03)}.key-k04{background:var(--c-k04)}.key-k05{background:var(--c-k05)}.key-k06{background:var(--c-k06)}.key-h01{background:var(--c-h01)}.key-feeder{background:var(--wire-feeder)}.key-chase-v{background:#d96b1f}.key-chase-h{background:#c43232}.key-drill-68{background:#1e6fd9}.key-pen{background:#9b24b8}.chase-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0 14px}.chase-kpi{background:#f5f8f2;border:1px solid #d7e0d2;border-radius:9px;padding:11px 13px}.chase-kpi small{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}.chase-kpi strong{font-size:19px;color:var(--ink)}.chase-statik-note{background:#fdf4f2;border:1px solid #ecc9c2;border-left:4px solid #c43232;border-radius:8px;padding:10px 13px;font-size:13.5px;color:#5c2824;line-height:1.45;margin:0 0 14px}.chase-section-title{font-size:15px;font-weight:700;color:var(--ink);margin:14px 0 7px}.chase-badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:12px;font-weight:650;color:#fff;white-space:nowrap}#chase-table-wrap{width:100%;max-height:48dvh;overflow:auto;border:1px solid #dce3d6;border-radius:9px;background:#fff;padding:0 12px 12px;box-sizing:border-box}#chase-table-wrap table{border-collapse:separate;border-spacing:0;width:100%;min-width:620px;text-align:left;font-size:13.5px;line-height:1.4;margin-bottom:8px}#chase-table-wrap th,#chase-table-wrap td{padding:8px 10px;border-bottom:1px solid #e3e7df;vertical-align:top}#chase-table-wrap th{position:sticky;top:0;background:#eef2e9;color:#344c40;font-weight:650;z-index:1;white-space:nowrap}.chase-legend-row{margin-top:8px;padding-top:8px;border-top:1px solid #e6e9e1}
+.key-k01{background:var(--c-k01)}.key-k02{background:var(--c-k02)}.key-k03{background:var(--c-k03)}.key-k04{background:var(--c-k04)}.key-k05{background:var(--c-k05)}.key-k06{background:var(--c-k06)}.key-h01{background:var(--c-h01)}.key-feeder{background:var(--wire-feeder)}.key-chase-f{background:#0f8b8d}.key-chase-v{background:#d96b1f}.key-chase-h{background:#c43232}.key-drill-68{background:#1e6fd9}.key-pen{background:#9b24b8}.chase-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0 14px}.chase-kpi{background:#f5f8f2;border:1px solid #d7e0d2;border-radius:9px;padding:11px 13px}.chase-kpi small{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}.chase-kpi strong{font-size:19px;color:var(--ink)}.chase-statik-note{background:#fdf4f2;border:1px solid #ecc9c2;border-left:4px solid #c43232;border-radius:8px;padding:10px 13px;font-size:13.5px;color:#5c2824;line-height:1.45;margin:0 0 14px}.chase-section-title{font-size:15px;font-weight:700;color:var(--ink);margin:14px 0 7px}.chase-badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:12px;font-weight:650;color:#fff;white-space:nowrap}#chase-table-wrap{width:100%;max-height:48dvh;overflow:auto;border:1px solid #dce3d6;border-radius:9px;background:#fff;padding:0 12px 12px;box-sizing:border-box}#chase-table-wrap table{border-collapse:separate;border-spacing:0;width:100%;min-width:620px;text-align:left;font-size:13.5px;line-height:1.4;margin-bottom:8px}#chase-table-wrap th,#chase-table-wrap td{padding:8px 10px;border-bottom:1px solid #e3e7df;vertical-align:top}#chase-table-wrap th{position:sticky;top:0;background:#eef2e9;color:#344c40;font-weight:650;z-index:1;white-space:nowrap}.chase-legend-row{margin-top:8px;padding-top:8px;border-top:1px solid #e6e9e1}
 #electrical-panel>.electrical-key{padding:11px 0 9px;margin-top:8px;border-top:1px solid #e6e9e1}
 .electrical-stats{font-size:14px;font-weight:600;color:#354b42;line-height:1.45;margin:4px 0}
 .electrical-selection-note{font-size:14px;color:var(--muted);line-height:1.45;margin:0 0 12px}
@@ -420,7 +420,7 @@ dialog.ios-fallback-open{display:block;position:fixed;inset:auto;top:50%;left:50
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg><use href="#i-home"/></svg></div>
-      <div><h1>Hausmodell · v30</h1><p>Haus, Garten &amp; Elektroplanung</p></div>
+      <div><h1>Hausmodell · v31</h1><p>Haus, Garten &amp; Elektroplanung</p></div>
     </div>
     <div class="header-meta"><span class="model-tag">Drei Geschosse</span><span class="scale-tag">Maßstab in Metern</span></div>
     <div class="header-actions">
@@ -538,7 +538,7 @@ dialog.ios-fallback-open{display:block;position:fixed;inset:auto;top:50%;left:50
     <aside id="electrical-legend" class="electrical-floating-legend" aria-label="Legende zur Elektroplanung">
       <strong>Elektro-Vorentwurf · 5 Stromkreise über Küchenschacht</strong><span>Küche und Essen gemeinsam, Büro und WC als Variante, Flur über beide Etagen. Farben zeigen Stromkreise, keine Aderfarben.</span>
       <div class="electrical-key"><span><i class="key-k01"></i>Küche + Essen</span><span><i class="key-k03"></i>Wohnen</span><span><i class="key-k05"></i>Büro + WC</span><span><i class="key-k06"></i>Flur EG/OG</span><span><i class="key-h01"></i>Herd</span></div>
-      <div id="chase-floating-key" class="electrical-key chase-legend-row" hidden><span><i class="key-chase-v"></i>Vertikalschlitz</span><span><i class="key-chase-h"></i>Horizontalschlitz (Statik prüfen)</span><span><i class="key-drill-68"></i>Dose Ø 68 mm</span><span><i class="key-pen"></i>Wand-/Deckendurchbruch</span></div>
+      <div id="chase-floating-key" class="electrical-key chase-legend-row" hidden><span><i class="key-chase-f"></i>Bodenschlitz (EG Fußboden)</span><span><i class="key-chase-v"></i>Vertikalschlitz (Wand)</span><span><i class="key-chase-h"></i>Horizontalschlitz (OG)</span><span><i class="key-drill-68"></i>Dose Ø 68 mm</span><span><i class="key-pen"></i>Wand-/Deckendurchbruch</span></div>
     </aside>
     <div class="workspace-caption" aria-hidden="true"><span class="caption-rule"></span><span id="workspace-caption-text">Haus &amp; Garten</span></div>
 
@@ -632,7 +632,7 @@ dialog.ios-fallback-open{display:block;position:fixed;inset:auto;top:50%;left:50
   <dialog id="electrical-chases-dialog" class="modal electrical-list-modal" aria-labelledby="electrical-chases-title">
     <button type="button" class="icon-button modal-close" data-close-dialog aria-label="Schlitz- und Bohrliste schließen"><svg><use href="#i-close"/></svg></button>
     <span class="eyebrow">Baustellen-Arbeitsliste</span><h2 id="electrical-chases-title">Schlitze &amp; Bohrlöcher</h2>
-    <p class="chase-statik-note"><strong>Hinweis Statik / tragende Wände:</strong> Tragende Wände und zulässige Schlitztiefen nach DIN 1053 / Eurocode 6 sind noch nicht final geprüft – insbesondere <strong>rote Horizontalschlitze</strong> und Wand-/Deckendurchbrüche vor dem Fräsen klären.</p>
+    <p class="chase-statik-note" style="background:#f0f8f7;border-color:#bfe0dd;border-left-color:#0f8b8d;color:#1f4749"><strong>Verlegung über EG-Fußboden (Estrich):</strong> Alle 5 Stromkreise kommen über den Küchenschacht ins EG und verteilen sich <strong>waagerecht im Fußboden</strong> – dadurch entfallen lange Horizontalschlitze in den EG-Wänden! An den EG-Wänden sind nur noch kurze <strong>Vertikalschlitze von unten nach oben</strong> nötig (sowie 4 kurze Horizontalschlitze im OG-Flur). Estrich-/Aufbauhöhe und Bodendurchführungen vor Ort abstimmen.</p>
     <div id="chase-kpis" class="chase-kpis"></div>
     <div id="chase-table-wrap" tabindex="0" aria-label="Schlitz- und Bohrliste"></div>
     <div class="electrical-dialog-actions" style="margin-top:14px"><button id="chase-csv-button" type="button" class="primary-button"><svg><use href="#i-download"/></svg>Schlitz- &amp; Bohrliste als CSV</button><button type="button" class="secondary-button" data-close-dialog>Zurück zum Modell</button></div>
@@ -4552,7 +4552,7 @@ const wallNameMap={
 };
 const wallLabel=id=>wallNameMap[id]||id||"—";
 
-function B0(s={},e={}){let t={ground:2.55,basement:2.2,upper:2.5,slab:.22,...s},n=t.ground-.3,i=t.ground-.055,r=new rt,o=new rt,ogG=new rt;r.name="Elektroplanung \xB7 Kellerzuf\xFChrung (Einzelkabel)",o.name="Elektroplanung \xB7 Erdgeschoss",ogG.name="Elektroplanung \xB7 Dachgeschoss (Flur)";let a=[],l=[],c=[],h=[],u="#147f8c",d=aS(t.ground),f=lS(d),hallDoseWallZ=Xr.get("eg_middle_horizontal").a[1],hallDoseX=4.458,hallDoseZ=3.746,fHall=lS(d,[hallDoseX,hallDoseWallZ],"eg_middle_horizontal"),p=new Map,x=0,g={visible:!0,circuit:"all",category:"all",routes:!0,devices:!0,chases:!1,xray:!1,labels:!1,...e},m={kg:r,eg:o,og:ogG},S=D=>{let U=Pp.get(D.circuit)?.color||u,H=uS(D,U,e.labels===!0&&typeof document<"u"),O={...D,mesh:H.mesh};return m[D.level].add(H.mesh),a.push(O),H.mesh.traverse(Q=>{Q.isMesh&&c.push(Q)}),H.label&&h.push({sprite:H.label,device:O}),O};function M(D,U,H,O,Q,Y=[]){let pe=O.filter((De,re)=>!re||Fs(De)!==Fs(O[re-1]));if(pe.length<2)return null;let ce=Pp.get(D)?.color||u,be=cS(pe,ce,H==="control"?.0105:.017,H),Ie="WEG-"+String(++x).padStart(3,"0");be.name=Ie+" \xB7 "+Q,be.userData={electricalRoute:Ie,circuit:D,level:U,planningOnly:!0},be.traverse(ch=>{ch.isMesh&&(ch.userData={...be.userData},ch.renderOrder=be.renderOrder)}),m[U].add(be);let He={id:Ie,circuit:D,level:U,kind:H,points:pe.map(De=>De.map(Lp)),description:Q,deviceIds:[...Y],mesh:be};return l.push(He),He}function y(D,U,H,O,lvl="eg"){let Q=H.filter((ce,ge)=>!ge||Fs(ce)!==Fs(H[ge-1])),Y=[],pe=()=>{if(Y.length>1){let ce=M(D,lvl,U,Y,"Leitungsweg "+D+" \xB7 "+O.name,[O.id]);for(let ge=1;ge<Y.length;ge++){let be=[Fs(Y[ge-1]),Fs(Y[ge])].sort();p.set(D+"|"+lvl+"|"+U+"|"+be.join("~"),ce)}}Y=[]};for(let ce=1;ce<Q.length;ce++){let ge=[Fs(Q[ce-1]),Fs(Q[ce])].sort(),be=D+"|"+lvl+"|"+U+"|"+ge.join("~"),Ie=p.get(be);Ie?(pe(),Ie.deviceIds.includes(O.id)||Ie.deviceIds.push(O.id)):(Y.length||Y.push(Q[ce-1]),Y.push(Q[ce]))}pe()}S({id:"UV-EG",circuit:"FEED",type:"panel",name:ks.panel.name,roomId:"kg_3",level:"kg",position:[...ks.panel.position],normal:[1,0,0],note:ks.panel.note});let A=ks.riser,C=t.basement+t.slab;S({id:"DURCH-EG",circuit:"FEED",type:"junction",name:"Installationsschacht \xB7 Durchf\xFChrung KG\u2013EG",roomId:"eg_kitchen",level:"eg",position:[A.x,0,A.z],normal:[0,1,0],note:"Hier steigen alle 5 Einzelkabel ungeschnitten vom Kellerverteiler UV-EG durch den bestehenden Installationsschacht ins Erdgeschoss auf."});const shaftWallZ=.324;let cirOff=cid=>{let idx=mn.findIndex(Y=>Y.id===cid),offIdx=idx-(mn.length-1)/2;return{idx,offIdx,yKg:t.basement-.15+offIdx*.032,zPan:2.16+offIdx*.055,zSh:A.z+offIdx*.036,yEg:n+offIdx*.038}};let cirDevIds=new Map(mn.map(Y=>[Y.id,d.filter(D=>D.circuit===Y.id).map(D=>D.id)]));cirDevIds.get("K06")?.push("DOSE-FL-EG","OG-FL-SD01","OG-FL-SD02","OG-FL-LS01","OG-FL-L01");for(let cir of mn){let co=cirOff(cir.id),ids=["UV-EG",...(cirDevIds.get(cir.id)||[])];M(cir.id,"kg","power",[[3.44,1.4,co.zPan],[3.44,co.yKg,co.zPan],[3.44,co.yKg,co.zSh],[A.x,co.yKg,co.zSh],[A.x,C,co.zSh]],cir.id+" Direktkabel im Keller: UV-EG \u2192 K\xFCchenschacht",ids);M(cir.id,"eg","power",[[A.x,0,co.zSh],[A.x,co.yEg,co.zSh],[A.x,co.yEg,shaftWallZ]],cir.id+" Direktkabel im K\xFCchenschacht bis obere EG-Trasse",ids)}let coK06=cirOff("K06"),O_k06=coK06.yEg,k06EgUpX=5.472,k06EgUpZ=4.62,k06TopEg=t.ground+t.slab,yOg=Math.min(2.2,(t.upper||2.5)-.3),yOgC=(t.upper||2.5)-.055,hallDoseAnchor=d.find(Y=>Y.id==="EG-FL-SD04")?.anchor||[hallDoseX,hallDoseWallZ];S({id:"DOSE-FL-EG",circuit:"K06",type:"junction",name:"Verteilerdose Flur EG (Startpunkt Flurkreis EG/OG)",roomId:"eg_hall",level:"eg",position:[hallDoseAnchor[0],O_k06,hallDoseZ],normal:[0,0,1],note:"Zentrale Abzweig-/Verteilerdose des Flur-Stromkreises K06 im EG-Flur: Direkt am St\xFCck vom Kellerverteiler UV-EG \xFCber den K\xFCchenschacht eingespeist; verteilt von hier alle Anschl\xFCsse im EG-Flur sowie die Steigleitung ins OG-Flurgeschoss."});M("K06","eg","power",[[A.x,O_k06,shaftWallZ],[5.913,O_k06,.324],[5.913,O_k06,3.563],[hallDoseAnchor[0],O_k06,3.563],[hallDoseAnchor[0],O_k06,hallDoseZ]],"K06 Zuleitung vom K\xFCchenschacht entlang der Esszimmer-Innenw\xE4nde direkt zur Verteilerdose DOSE-FL-EG im EG-Flur",cirDevIds.get("K06"));M("K06","eg","power",[[hallDoseAnchor[0],O_k06,hallDoseZ],[k06EgUpX,O_k06,hallDoseZ],[k06EgUpX,O_k06,k06EgUpZ],[k06EgUpX,k06TopEg,k06EgUpZ]],"K06 Steigleitung von DOSE-FL-EG \xFCber Treppenwand ins Obergeschoss (Flur OG)",["DOSE-FL-EG","OG-FL-LS01","OG-FL-SD01","OG-FL-SD02","OG-FL-L01"]);let rmMap=new Map(Xt.eg.rooms.map(R=>[R.id,R.polygon])),wInfo=Xt.eg.walls.map(W=>({w:W,h:Math.abs(W.a[1]-W.b[1])<.001,x0:Math.min(W.a[0],W.b[0])-.2,x1:Math.max(W.a[0],W.b[0])+.2,z0:Math.min(W.a[1],W.b[1])-.2,z1:Math.max(W.a[1],W.b[1])+.2})),segOff=(p1,p2,polys)=>{let hz=Math.abs(p1[1]-p2[1])<.002,mx=(p1[0]+p2[0])/2,mz=(p1[1]+p2[1])/2,wi=wInfo.find(q=>q.h===hz&&(hz?Math.abs(q.w.a[1]-p1[1])<.003&&mx>=q.x0&&mx<=q.x1:Math.abs(q.w.a[0]-p1[0])<.003&&mz>=q.z0&&mz<=q.z1));if(!wi)return[0,0];let off=wi.w.t/2+.025;for(let poly of polys){if(!poly)continue;if(hz){if(Op(mx,mz+.35,poly))return[0,off];if(Op(mx,mz-.35,poly))return[0,-off]}else{if(Op(mx+.35,mz,poly))return[off,0];if(Op(mx-.35,mz,poly))return[-off,0]}}return[0,0]};for(let D of d){let U=S(D),O=cirOff(D.circuit).yEg,isK06=D.circuit==="K06",raw=(isK06?fHall:f).path(D.anchor),baseRm=D.id==="LS-C01"?"eg_hall":D.roomId,polys=[rmMap.get(baseRm)];if(D.circuit==="K03")polys.push(rmMap.get("eg_living"),rmMap.get("eg_dining"));else if(D.circuit==="K05")polys.push(rmMap.get("eg_wc"),rmMap.get("eg_kitchen"));else if(D.circuit==="K01")polys.push(rmMap.get("eg_kitchen"),rmMap.get("eg_dining"));let offs=[];for(let k=0;k<raw.length-1;k++)offs.push(segOff(raw[k],raw[k+1],polys));let pts2=[];if(raw.length===1){pts2.push(isK06?[hallDoseAnchor[0],hallDoseZ]:raw[0])}else{for(let k=0;k<raw.length-1;k++){let o=offs[k],a0=[raw[k][0]+o[0],raw[k][1]+o[1]],b0=[raw[k+1][0]+o[0],raw[k+1][1]+o[1]];if(k===0&&!isK06&&(Math.abs(o[0])>1e-4||Math.abs(o[1])>1e-4))pts2.push(raw[0]);if(k>0){let prev=pts2[pts2.length-1];if(Math.abs(prev[0]-a0[0])>1e-4&&Math.abs(prev[1]-a0[1])>1e-4){let hzP=Math.abs(raw[k-1][1]-raw[k][1])<.002,hzC=Math.abs(raw[k][1]-raw[k+1][1])<.002;if(hzP!==hzC){let corner=hzP?[a0[0],prev[1]]:[prev[0],a0[1]];pts2[pts2.length-1]=corner;a0=corner}else pts2.push([a0[0],prev[1]])}}pts2.push(a0,b0)}}let Q=isK06?[[hallDoseAnchor[0],O,hallDoseZ],...pts2.map(Y=>[Y[0],O,Y[1]])]:[[Wr[0],O,Wr[1]],...pts2.map(Y=>[Y[0],O,Y[1]])],end2=pts2[pts2.length-1];if(D.type==="light"){let Y=D.position;if(D.id==="LE-K02")Q.push([end2[0],Y[1],end2[1]],[Y[0],Y[1],end2[1]],Y);else Q.push([end2[0],i,end2[1]],[Y[0],i,end2[1]],[Y[0],i,Y[2]],Y)}else{if(Math.abs(end2[0]-D.position[0])>1e-4||Math.abs(end2[1]-D.position[2])>1e-4)Q.push([D.position[0],O,D.position[2]]);Q.push(D.position)}// Keep the wall graph for routing, but connect its first span directly to the riser.
+function B0(s={},e={}){let t={ground:2.55,basement:2.2,upper:2.5,slab:.22,...s},n=t.ground-.3,i=t.ground-.055,r=new rt,o=new rt,ogG=new rt;r.name="Elektroplanung \xB7 Kellerzuf\xFChrung (Einzelkabel)",o.name="Elektroplanung \xB7 Erdgeschoss",ogG.name="Elektroplanung \xB7 Dachgeschoss (Flur)";let a=[],l=[],c=[],h=[],u="#147f8c",d=aS(t.ground),f=lS(d),hallDoseWallZ=Xr.get("eg_middle_horizontal").a[1],hallDoseX=4.458,hallDoseZ=3.746,fHall=lS(d,[hallDoseX,hallDoseWallZ],"eg_middle_horizontal"),p=new Map,x=0,g={visible:!0,circuit:"all",category:"all",routes:!0,devices:!0,chases:!1,xray:!1,labels:!1,...e},m={kg:r,eg:o,og:ogG},S=D=>{let U=Pp.get(D.circuit)?.color||u,H=uS(D,U,e.labels===!0&&typeof document<"u"),O={...D,mesh:H.mesh};return m[D.level].add(H.mesh),a.push(O),H.mesh.traverse(Q=>{Q.isMesh&&c.push(Q)}),H.label&&h.push({sprite:H.label,device:O}),O};function M(D,U,H,O,Q,Y=[]){let pe=O.filter((De,re)=>!re||Fs(De)!==Fs(O[re-1]));if(pe.length<2)return null;let ce=Pp.get(D)?.color||u,be=cS(pe,ce,H==="control"?.0105:.017,H),Ie="WEG-"+String(++x).padStart(3,"0");be.name=Ie+" \xB7 "+Q,be.userData={electricalRoute:Ie,circuit:D,level:U,planningOnly:!0},be.traverse(ch=>{ch.isMesh&&(ch.userData={...be.userData},ch.renderOrder=be.renderOrder)}),m[U].add(be);let He={id:Ie,circuit:D,level:U,kind:H,points:pe.map(De=>De.map(Lp)),description:Q,deviceIds:[...Y],mesh:be};return l.push(He),He}function y(D,U,H,O,lvl="eg"){let Q=H.filter((ce,ge)=>!ge||Fs(ce)!==Fs(H[ge-1])),Y=[],pe=()=>{if(Y.length>1){let ce=M(D,lvl,U,Y,"Leitungsweg "+D+" \xB7 "+O.name,[O.id]);for(let ge=1;ge<Y.length;ge++){let be=[Fs(Y[ge-1]),Fs(Y[ge])].sort();p.set(D+"|"+lvl+"|"+U+"|"+be.join("~"),ce)}}Y=[]};for(let ce=1;ce<Q.length;ce++){let ge=[Fs(Q[ce-1]),Fs(Q[ce])].sort(),be=D+"|"+lvl+"|"+U+"|"+ge.join("~"),Ie=p.get(be);Ie?(pe(),Ie.deviceIds.includes(O.id)||Ie.deviceIds.push(O.id)):(Y.length||Y.push(Q[ce-1]),Y.push(Q[ce]))}pe()}S({id:"UV-EG",circuit:"FEED",type:"panel",name:ks.panel.name,roomId:"kg_3",level:"kg",position:[...ks.panel.position],normal:[1,0,0],note:ks.panel.note});let A=ks.riser,C=t.basement+t.slab;S({id:"DURCH-EG",circuit:"FEED",type:"junction",name:"Installationsschacht \xB7 Durchf\xFChrung KG\u2013EG",roomId:"eg_kitchen",level:"eg",position:[A.x,0,A.z],normal:[0,1,0],note:"Hier steigen alle 5 Einzelkabel ungeschnitten vom Kellerverteiler UV-EG durch den bestehenden Installationsschacht ins Erdgeschoss auf."});const shaftWallZ=.345;let cirOff=cid=>{let idx=mn.findIndex(Y=>Y.id===cid),offIdx=idx-(mn.length-1)/2;return{idx,offIdx,yKg:t.basement-.15+offIdx*.032,zPan:2.16+offIdx*.055,zSh:A.z+offIdx*.036,yEg:.028+idx*.008}};let cirDevIds=new Map(mn.map(Y=>[Y.id,d.filter(D=>D.circuit===Y.id).map(D=>D.id)]));cirDevIds.get("K06")?.push("DOSE-FL-EG","OG-FL-SD01","OG-FL-SD02","OG-FL-LS01","OG-FL-L01");for(let cir of mn){let co=cirOff(cir.id),ids=["UV-EG",...(cirDevIds.get(cir.id)||[])];M(cir.id,"kg","power",[[3.44,1.4,co.zPan],[3.44,co.yKg,co.zPan],[3.44,co.yKg,co.zSh],[A.x,co.yKg,co.zSh],[A.x,C,co.zSh]],cir.id+" Direktkabel im Keller: UV-EG \u2192 K\xFCchenschacht",ids);M(cir.id,"eg","power",[[A.x,0,co.zSh],[A.x,co.yEg,co.zSh],[A.x,co.yEg,shaftWallZ]],cir.id+" Direktkabel im K\xFCchenschacht bis EG-Fu\xDFboden",ids)}let coK06=cirOff("K06"),O_k06=coK06.yEg,k06EgUpX=5.472,k06EgUpZ=4.62,k06TopEg=t.ground+t.slab,yOg=Math.min(2.2,(t.upper||2.5)-.3),yOgC=(t.upper||2.5)-.055,hallDoseAnchor=d.find(Y=>Y.id==="EG-FL-SD04")?.anchor||[hallDoseX,hallDoseWallZ];let doseFlY=1.05;S({id:"DOSE-FL-EG",circuit:"K06",type:"junction",name:"Verteilerdose Flur EG (Startpunkt Flurkreis EG/OG)",roomId:"eg_hall",level:"eg",position:[hallDoseAnchor[0],doseFlY,hallDoseZ],normal:[0,0,1],note:"Zentrale Abzweig-/Verteilerdose des Flur-Stromkreises K06 im EG-Flur (1,05 m \xFCber EG-FL-SD04): Vom Kellerverteiler \xFCber K\xFCchenschacht & EG-Fu\xDFboden eingespeist; verteilt alle EG-Flur-Anschl\xFCsse im Fu\xDFboden sowie die Steigleitung ins OG."});M("K06","eg","power",[[A.x,O_k06,shaftWallZ],[5.89,O_k06,shaftWallZ],[5.89,O_k06,3.54],[hallDoseAnchor[0],O_k06,3.54],[hallDoseAnchor[0],O_k06,hallDoseZ],[hallDoseAnchor[0],doseFlY,hallDoseZ]],"K06 Zuleitung vom K\xFCchenschacht im EG-Fu\xDFboden zur Verteilerdose DOSE-FL-EG",cirDevIds.get("K06"));M("K06","eg","power",[[hallDoseAnchor[0],O_k06,hallDoseZ],[k06EgUpX,O_k06,hallDoseZ],[k06EgUpX,O_k06,k06EgUpZ],[k06EgUpX,k06TopEg,k06EgUpZ]],"K06 Steigleitung ab EG-Fu\xDFboden \xFCber Treppenwand ins Obergeschoss (Flur OG)",["DOSE-FL-EG","OG-FL-LS01","OG-FL-SD01","OG-FL-SD02","OG-FL-L01"]);let rmMap=new Map(Xt.eg.rooms.map(R=>[R.id,R.polygon])),wInfo=Xt.eg.walls.map(W=>({w:W,h:Math.abs(W.a[1]-W.b[1])<.001,x0:Math.min(W.a[0],W.b[0])-.2,x1:Math.max(W.a[0],W.b[0])+.2,z0:Math.min(W.a[1],W.b[1])-.2,z1:Math.max(W.a[1],W.b[1])+.2})),segOff=(p1,p2,polys)=>{let hz=Math.abs(p1[1]-p2[1])<.002,mx=(p1[0]+p2[0])/2,mz=(p1[1]+p2[1])/2,wi=wInfo.find(q=>q.h===hz&&(hz?Math.abs(q.w.a[1]-p1[1])<.003&&mx>=q.x0&&mx<=q.x1:Math.abs(q.w.a[0]-p1[0])<.003&&mz>=q.z0&&mz<=q.z1));if(!wi)return[0,0];let off=wi.w.t/2+.045;for(let poly of polys){if(!poly)continue;if(hz){if(Op(mx,mz+.35,poly))return[0,off];if(Op(mx,mz-.35,poly))return[0,-off]}else{if(Op(mx+.35,mz,poly))return[off,0];if(Op(mx-.35,mz,poly))return[-off,0]}}return[0,0]};for(let D of d){let U=S(D),O=cirOff(D.circuit).yEg,isK06=D.circuit==="K06",raw=(isK06?fHall:f).path(D.anchor),baseRm=D.id==="LS-C01"?"eg_hall":D.roomId,polys=[rmMap.get(baseRm)];if(D.circuit==="K03")polys.push(rmMap.get("eg_living"),rmMap.get("eg_dining"));else if(D.circuit==="K05")polys.push(rmMap.get("eg_wc"),rmMap.get("eg_kitchen"));else if(D.circuit==="K01")polys.push(rmMap.get("eg_kitchen"),rmMap.get("eg_dining"));let offs=[];for(let k=0;k<raw.length-1;k++)offs.push(segOff(raw[k],raw[k+1],polys));let pts2=[];if(raw.length===1){pts2.push(isK06?[hallDoseAnchor[0],hallDoseZ]:raw[0])}else{for(let k=0;k<raw.length-1;k++){let o=offs[k],a0=[raw[k][0]+o[0],raw[k][1]+o[1]],b0=[raw[k+1][0]+o[0],raw[k+1][1]+o[1]];if(k===0&&!isK06&&(Math.abs(o[0])>1e-4||Math.abs(o[1])>1e-4))pts2.push(raw[0]);if(k>0){let prev=pts2[pts2.length-1];if(Math.abs(prev[0]-a0[0])>1e-4&&Math.abs(prev[1]-a0[1])>1e-4){let hzP=Math.abs(raw[k-1][1]-raw[k][1])<.002,hzC=Math.abs(raw[k][1]-raw[k+1][1])<.002;if(hzP!==hzC){let corner=hzP?[a0[0],prev[1]]:[prev[0],a0[1]];pts2[pts2.length-1]=corner;a0=corner}else pts2.push([a0[0],prev[1]])}}pts2.push(a0,b0)}}let Q=isK06?[[hallDoseAnchor[0],O,hallDoseZ],...pts2.map(Y=>[Y[0],O,Y[1]])]:[[Wr[0],O,Wr[1]],...pts2.map(Y=>[Y[0],O,Y[1]])],end2=pts2[pts2.length-1];if(D.type==="light"){let Y=D.position;if(D.id==="LE-K02")Q.push([end2[0],Y[1],end2[1]],[Y[0],Y[1],end2[1]],Y);else Q.push([end2[0],i,end2[1]],[Y[0],i,end2[1]],[Y[0],i,Y[2]],Y)}else{if(Math.abs(end2[0]-D.position[0])>1e-4||Math.abs(end2[1]-D.position[2])>1e-4)Q.push([D.position[0],O,D.position[2]]);Q.push(D.position)}// Keep the wall graph for routing, but connect its first span directly to the riser.
 Q=Q.filter((pt,j)=>!j||Fs(pt)!==Fs(Q[j-1]));
 if(!isK06 && Q.length>=3 && Math.abs(Q[0][0]-Wr[0])<.001 && Math.abs(Q[0][2]-Wr[1])<.001){
  const east=Q[1][0]>Wr[0],start=[A.x,O,shaftWallZ];
@@ -4578,7 +4578,19 @@ let wallLookup=(lvl,px,pz,preferHz=null)=>{
   }
   return best;
 };
-let rawV=[],rawH=[],rawP=[];
+let inOpeningAt=(W,uPos,yPos)=>{
+  if(!W.openings||!W.openings.length)return!1;
+  let wH=Math.abs(W.a[1]-W.b[1])<.002,wLen=Math.hypot(W.b[0]-W.a[0],W.b[1]-W.a[1]);
+  let start=wH?W.a[0]:W.a[1],dir=(wH?W.b[0]-W.a[0]:W.b[1]-W.a[1])>=0?1:-1;
+  let s=(uPos-start)*dir;
+  for(let op of W.openings){
+    let sill=op.sill??0,top=op.top??(sill+(op.h??2.05));
+    let o0=op.at??op.offset??op.start??0,o1=o0+(op.w??op.width??0);
+    if(s>=o0-.03&&s<=o1+.03&&yPos>=sill-.04&&yPos<=top+.02)return!0;
+  }
+  return!1;
+};
+let rawV=[],rawH=[],rawF=[],rawP=[];
 for(let rt0 of l){
   let lvl=rt0.level,pts=rt0.points,ws=Xt[lvl]?.walls||[],flH=lvl==="kg"?t.basement:lvl==="eg"?t.ground:(t.upper||2.5);
   for(let k=1;k<pts.length;k++){
@@ -4591,25 +4603,30 @@ for(let rt0 of l){
       }
       if(!inShaft(mx,mz)&&lvl!=="kg"){
         let y0=Math.min(pA[1],pB[1]),y1=Math.min(flH-.03,Math.max(pA[1],pB[1]));
+        if(y0<.12)y0=0;
         if(y1-y0>.04){
           let wl=wallLookup(lvl,mx,mz,null);
           if(wl)rawV.push({level:lvl,circuit:rt0.circuit,wallId:wl.w.id,hz:wl.hz,sign:wl.sign,w:wl.w,u:wl.hz?mx:mz,y0,y1});
         }
       }
     } else if(dy<.01){
-      let crossed=!1;
+      let crossed=!1,isFloor=my<.15;
       for(let W of ws){
         let wH=Math.abs(W.a[1]-W.b[1])<.002;
         if(wH&&dz>.04&&dx<.01){
           let wz=W.a[1],mnZ=Math.min(pA[2],pB[2]),mxZ=Math.max(pA[2],pB[2]);
           if(mnZ<wz-.015&&mxZ>wz+.015&&mx>=Math.min(W.a[0],W.b[0])-.05&&mx<=Math.max(W.a[0],W.b[0])+.05){
-            rawP.push({kind:"Wanddurchbruch",level:lvl,circuit:rt0.circuit,wallId:W.id,pos:[mx,my,wz],normal:[0,0,1],t:W.t,note:"Waagerechte Wanddurchführung durch "+wallLabel(W.id)+"."});
+            if(!inOpeningAt(W,mx,my)){
+              rawP.push({kind:"Wanddurchbruch",level:lvl,circuit:rt0.circuit,wallId:W.id,pos:[mx,my,wz],normal:[0,0,1],t:W.t,note:(isFloor?"Bodendurchführung / Wanddurchbruch am Fußboden durch ":"Waagerechte Wanddurchführung durch ")+wallLabel(W.id)+"."});
+            }
             crossed=!0;
           }
         } else if(!wH&&dx>.04&&dz<.01){
           let wx=W.a[0],mnX=Math.min(pA[0],pB[0]),mxX=Math.max(pA[0],pB[0]);
           if(mnX<wx-.015&&mxX>wx+.015&&mz>=Math.min(W.a[1],W.b[1])-.05&&mz<=Math.max(W.a[1],W.b[1])+.05){
-            rawP.push({kind:"Wanddurchbruch",level:lvl,circuit:rt0.circuit,wallId:W.id,pos:[wx,my,mz],normal:[1,0,0],t:W.t,note:"Waagerechte Wanddurchführung durch "+wallLabel(W.id)+"."});
+            if(!inOpeningAt(W,mz,my)){
+              rawP.push({kind:"Wanddurchbruch",level:lvl,circuit:rt0.circuit,wallId:W.id,pos:[wx,my,mz],normal:[1,0,0],t:W.t,note:(isFloor?"Bodendurchführung / Wanddurchbruch am Fußboden durch ":"Waagerechte Wanddurchführung durch ")+wallLabel(W.id)+"."});
+            }
             crossed=!0;
           }
         }
@@ -4618,7 +4635,7 @@ for(let rt0 of l){
       if(!crossed&&lvl==="eg"&&dz<.01&&dx>.04&&mz>.26&&mz<.84){
         let wx=2.7612,mnX=Math.min(pA[0],pB[0]),mxX=Math.max(pA[0],pB[0]);
         if(mnX<wx-.01&&mxX>wx-.015&&mxX<wx+.015||mxX>wx+.01&&mnX<wx+.015&&mnX>wx-.015){
-          rawP.push({kind:"Wanddurchbruch",level:"eg",circuit:rt0.circuit,wallId:"eg_kitchen_short_return",pos:[wx,my,mz],normal:[1,0,0],t:.0665,note:"Schachtaustritt durch linke Schachtwand Richtung Küche/WC/Büro."});
+          rawP.push({kind:"Wanddurchbruch",level:"eg",circuit:rt0.circuit,wallId:"eg_kitchen_short_return",pos:[wx,my,mz],normal:[1,0,0],t:.0665,note:"Schachtaustritt am Fußboden durch linke Schachtwand Richtung Küche/WC/Büro."});
         }
       }
       let isCeil=my>flH-.12;
@@ -4628,12 +4645,12 @@ for(let rt0 of l){
         if(wl){
           let ax=segHz?0:1,wMin=Math.min(wl.w.a[ax],wl.w.b[ax]),wMax=Math.max(wl.w.a[ax],wl.w.b[ax]);
           let u0=Math.max(wMin,segHz?Math.min(pA[0],pB[0]):Math.min(pA[2],pB[2])),u1=Math.min(wMax,segHz?Math.max(pA[0],pB[0]):Math.max(pA[2],pB[2]));
-          // Trim portion inside hollow shaft
+          let targetArr=isFloor?rawF:rawH;
           if(wl.w.id==="eg_north"&&u0<3.34&&u1>2.76){
-            if(u0<2.76&&2.76-u0>.04)rawH.push({level:lvl,circuit:rt0.circuit,wallId:wl.w.id,hz:wl.hz,sign:wl.sign,w:wl.w,y:my,u0,u1:2.76});
-            if(u1>3.34&&u1-3.34>.04)rawH.push({level:lvl,circuit:rt0.circuit,wallId:wl.w.id,hz:wl.hz,sign:wl.sign,w:wl.w,y:my,u0:3.34,u1});
+            if(u0<2.76&&2.76-u0>.04)targetArr.push({level:lvl,circuit:rt0.circuit,wallId:wl.w.id,hz:wl.hz,sign:wl.sign,w:wl.w,y:my,u0,u1:2.76});
+            if(u1>3.34&&u1-3.34>.04)targetArr.push({level:lvl,circuit:rt0.circuit,wallId:wl.w.id,hz:wl.hz,sign:wl.sign,w:wl.w,y:my,u0:3.34,u1});
           } else if(u1-u0>.04){
-            rawH.push({level:lvl,circuit:rt0.circuit,wallId:wl.w.id,hz:wl.hz,sign:wl.sign,w:wl.w,y:my,u0,u1});
+            targetArr.push({level:lvl,circuit:rt0.circuit,wallId:wl.w.id,hz:wl.hz,sign:wl.sign,w:wl.w,y:my,u0,u1});
           }
         }
       }
@@ -4662,6 +4679,7 @@ let merge1D=(list,keyFn,aKey,bKey)=>{
 };
 let mergedV=merge1D(rawV,it=>`${it.level}|${it.wallId}|${it.sign}|${Math.round(it.u*18)}`,"y0","y1");
 let mergedH=merge1D(rawH,it=>`${it.level}|${it.wallId}|${it.sign}`,"u0","u1");
+let mergedF=merge1D(rawF,it=>`${it.level}|${it.wallId}|${it.sign}`,"u0","u1");
 let mergedP=[];
 for(let it of rawP){
   let ex=mergedP.find(q=>q.level===it.level&&q.kind===it.kind&&Math.hypot(q.pos[0]-it.pos[0],q.pos[1]-it.pos[1],q.pos[2]-it.pos[2])<.24);
@@ -4670,7 +4688,8 @@ for(let it of rawP){
 }
 
 // Materials for chases, drills & penetrations
-let mChaseV=new jt({color:14248735,transparent:!0,opacity:.92,depthTest:!0,depthWrite:!0,toneMapped:!1}),
+let mChaseF=new jt({color:1018765,transparent:!0,opacity:.92,depthTest:!0,depthWrite:!0,toneMapped:!1}),
+    mChaseV=new jt({color:14248735,transparent:!0,opacity:.92,depthTest:!0,depthWrite:!0,toneMapped:!1}),
     mChaseH=new jt({color:12857906,transparent:!0,opacity:.92,depthTest:!0,depthWrite:!0,toneMapped:!1}),
     mDrillRing=new jt({color:1994713,transparent:!0,opacity:.96,depthTest:!0,depthWrite:!0,toneMapped:!1,side:At}),
     mDrillHole=new jt({color:1975852,transparent:!0,opacity:.88,depthTest:!0,depthWrite:!0,toneMapped:!1,side:At}),
@@ -4703,6 +4722,17 @@ for(let h0 of mergedH){
   let geo=h0.hz?new Lt(len,wSlot,.006):new Lt(.006,wSlot,len),mesh=new pt(geo,mChaseH);
   mesh.position.set(cx,avgY,cz);
   regCh({id,kind:"chase-h",label:"Horizontalschlitz",level:h0.level,wallId:h0.wallId,hz:h0.hz,sign:h0.sign,u0:Lp(h0.u0),u1:Lp(h0.u1),length:Lp(len),yMin:Lp(avgY),yMax:Lp(avgY),circuits:h0.circuits,position:[Lp(cx),Lp(avgY),Lp(cz)],note:`Waagerechter Frässchlitz in der oberen Installationszone (${h0.circuits.length} Leitung${h0.circuits.length>1?"en":""}, Breite ca. ${Math.round(wSlot*100)} cm). Tragende Wand / zulässige Schlitztiefe später prüfen!`},mesh);
+}
+
+// 2b) Render Floor Chases (Bodenschlitze im EG-Fußboden / Estrich!)
+for(let f0 of mergedF){
+  let len=f0.u1-f0.u0;if(len<.08)continue;
+  let id="SB-"+String(++chIdSeq).padStart(2,"0"),wSlot=.05+Math.min(3,f0.circuits.length-1)*.018;
+  let faceOff=f0.w.t/2+.055+wSlot/2;
+  let cx=f0.hz?(f0.u0+f0.u1)/2:f0.w.a[0]+f0.sign*faceOff,cz=f0.hz?f0.w.a[1]+f0.sign*faceOff:(f0.u0+f0.u1)/2;
+  let geo=f0.hz?new Lt(len,.008,wSlot):new Lt(wSlot,.008,len),mesh=new pt(geo,mChaseF);
+  mesh.position.set(cx,.012,cz);
+  regCh({id,kind:"chase-f",label:"Bodenschlitz (Fußboden)",level:f0.level,wallId:f0.wallId,hz:f0.hz,sign:f0.sign,u0:Lp(f0.u0),u1:Lp(f0.u1),length:Lp(len),yMin:0,yMax:0,circuits:f0.circuits,position:[Lp(cx),.012,Lp(cz)],note:`Bodenschlitz / Leerrohrtrasse im EG-Fußboden entlang ${wallLabel(f0.wallId)} (${f0.circuits.length} Leitung${f0.circuits.length>1?"en":""}, Breite ca. ${Math.round(wSlot*100)} cm). Keine Schwächung tragender Wände!`},mesh);
 }
 
 // 3) Render Ø 68 mm Core-Drill Holes (Dosenbohrungen, 71 mm Normabstand!)
@@ -4800,7 +4830,7 @@ function showVisitPhotos(id){
  link.href="https://chatgpt.com/library?file_id=libfile_"+file+"&account_id=0d88cfa7-6619-4d07-823d-5cb3278851b8";
  link.target="_blank";link.rel="noopener";link.textContent="Begehungsfoto "+number;link.style.display="block";container.appendChild(link);}
 }
-function Ju(s){clearChaseGuides();let e=Le.electrical.devices.find(i=>i.id===s);if(!e)return;B.electricalSelected=s,document.querySelector("#room-info .eyebrow").textContent="Elektro-Vorplanung",ve("room-title").textContent=`${e.id} \xB7 ${e.name}`;let t=mn.find(i=>i.id===e.circuit),n=Xt[e.level]?.rooms.find(i=>i.id===e.roomId);ve("room-details").replaceChildren();for(let i of[`${Qr[e.level]}${n?" \xB7 "+n.name:""}`,`${AS[e.type]||e.type}${e.type==="socket"?" \xB7 "+(e.outlets||1)+" Steckpl\xE4tze":""}`,`Planungsh\xF6he: ${Wp(e.position[1])} m \xFCber Fu\xDFboden`,t?`${t.id} \xB7 ${t.name}`:"Wunschposition nach deiner Markierung",e.note||"Position als Vorschlag; vor Ort abzustimmen."]){let r=document.createElement("p");r.textContent=i,r.style.marginBottom="7px",ve("room-details").appendChild(r)}showVisitPhotos(e.id);if(e.controls?.length){let i=document.createElement("p");i.textContent="Zugeordnete Lichtpunkte: "+e.controls.map(r=>{let o=Le.electrical.devices.find(a=>a.id===r);return`${r}${o?" ("+o.name+")":""}`}).join(", ")+".",i.style.marginBottom="9px",ve("room-details").appendChild(i)}if(t){let i=document.createElement("button");i.type="button",i.className="secondary-button full-width",i.textContent="Nur diesen Stromkreis",i.onclick=()=>{B.electricalCircuit=t.id,B.electricalCategory="all",Ht()},ve("room-details").appendChild(i)}ve("room-info").hidden=!1}function Xp(s){if(B.mode!=="orbit"&&Jr("orbit"),B.electrical=!0,B.roof=!1,B.cut=!1,B.plans=!1,ve("plans-toggle").checked=!1,B.electricalSelected=null,ve("room-info").hidden=!0,s==="hall"){B.view="all",B.explode=1.35,B.electricalOverview=!1,B.hallOverview=!0,B.electricalCircuit="K06",B.electricalCategory="all",B.cut=!0,B.electricalXray=!0,Ht(),qr(new T(12.2,10.2,12.6),new T(4.3,2.0,3.3)),Ju("DOSE-FL-EG"),$n("Flur-Stromkreis K06 \xFCber alle 3 Ebenen: UV-EG \u2192 K\xFCchenschacht \u2192 DOSE-FL-EG \u2192 EG- & OG-Flur.",6500)}else if(s==="riser")B.view="all",B.explode=1.6,B.electricalOverview=!0,B.hallOverview=!1,B.electricalCircuit==="K06"&&(B.electricalCircuit="all"),Ht(),qr(new T(10.2,9.2,9.8),new T(3.6,.5,1.6)),$n("Küchenschacht KG–EG: Kabel links, Steigrohr rechts (Blick durch die Revisionsöffnung). Lage und Maße vorläufig.",5500);else if(s==="chases"){B.view="eg",B.floor="eg",B.explode=0,B.electricalOverview=!1,B.hallOverview=!1,B.electrical=!0,B.electricalChases=!0,B.electricalRoutes=!1,B.electricalDevices=!1,B.cut=!1,B.roof=!1,Ht(),Vi();let sm=chaseSummary(Le.electrical.chases||[],B.electricalCircuit);$n(`Schlitze & Bohrlöcher: ${Wp(sm.totLen,1)} m Schlitze (${Wp(sm.hLen,1)} m waag., ${Wp(sm.vLen,1)} m senkr.) · ${sm.holes}× Ø 68 mm · ${sm.pens} Durchbrüche`,6500)}else if(s==="panel"){B.view="kg",B.floor="kg",B.explode=0,B.electricalOverview=!1,B.hallOverview=!1,Ht();let e=Rn("kg",$t);qr(new T(9.2,e+5.8,7.6),new T(4,e+.8,1.6)),Ju(Le.electrical.devices.find(t=>t.type==="panel")?.id)}else B.view="eg",B.floor="eg",B.explode=0,B.electricalOverview=!1,B.hallOverview=!1,B.electricalRoutes=!0,B.electricalDevices=!0,B.electricalCircuit==="K06"&&(B.electricalCircuit="all"),Ht(),Vi()}function Q0(){return Le.electrical.devices.filter(s=>s.type!=="junction").map(s=>{let e=mn.find(n=>n.id===s.circuit),t=Xt[s.level]?.rooms.find(n=>n.id===s.roomId);return{device:s,values:[s.id,Qr[s.level],t?.name||"\xDCbergang",s.name,e?`${e.id} \xB7 ${e.name}`:"Verteiler",s.type==="socket"?String(s.outlets||1):"",Wp(s.position[1]),(s.note||"Position vorgeschlagen")+(s.controls?.length?" Zugeordnete Lichtpunkte: "+s.controls.join(", ")+".":"")]}})}
+function Ju(s){clearChaseGuides();let e=Le.electrical.devices.find(i=>i.id===s);if(!e)return;B.electricalSelected=s,document.querySelector("#room-info .eyebrow").textContent="Elektro-Vorplanung",ve("room-title").textContent=`${e.id} \xB7 ${e.name}`;let t=mn.find(i=>i.id===e.circuit),n=Xt[e.level]?.rooms.find(i=>i.id===e.roomId);ve("room-details").replaceChildren();for(let i of[`${Qr[e.level]}${n?" \xB7 "+n.name:""}`,`${AS[e.type]||e.type}${e.type==="socket"?" \xB7 "+(e.outlets||1)+" Steckpl\xE4tze":""}`,`Planungsh\xF6he: ${Wp(e.position[1])} m \xFCber Fu\xDFboden`,t?`${t.id} \xB7 ${t.name}`:"Wunschposition nach deiner Markierung",e.note||"Position als Vorschlag; vor Ort abzustimmen."]){let r=document.createElement("p");r.textContent=i,r.style.marginBottom="7px",ve("room-details").appendChild(r)}showVisitPhotos(e.id);if(e.controls?.length){let i=document.createElement("p");i.textContent="Zugeordnete Lichtpunkte: "+e.controls.map(r=>{let o=Le.electrical.devices.find(a=>a.id===r);return`${r}${o?" ("+o.name+")":""}`}).join(", ")+".",i.style.marginBottom="9px",ve("room-details").appendChild(i)}if(t){let i=document.createElement("button");i.type="button",i.className="secondary-button full-width",i.textContent="Nur diesen Stromkreis",i.onclick=()=>{B.electricalCircuit=t.id,B.electricalCategory="all",Ht()},ve("room-details").appendChild(i)}ve("room-info").hidden=!1}function Xp(s){if(B.mode!=="orbit"&&Jr("orbit"),B.electrical=!0,B.roof=!1,B.cut=!1,B.plans=!1,ve("plans-toggle").checked=!1,B.electricalSelected=null,ve("room-info").hidden=!0,s==="hall"){B.view="all",B.explode=1.35,B.electricalOverview=!1,B.hallOverview=!0,B.electricalCircuit="K06",B.electricalCategory="all",B.cut=!0,B.electricalXray=!0,Ht(),qr(new T(12.2,10.2,12.6),new T(4.3,2.0,3.3)),Ju("DOSE-FL-EG"),$n("Flur-Stromkreis K06 \xFCber alle 3 Ebenen: UV-EG \u2192 K\xFCchenschacht \u2192 DOSE-FL-EG \u2192 EG- & OG-Flur.",6500)}else if(s==="riser")B.view="all",B.explode=1.6,B.electricalOverview=!0,B.hallOverview=!1,B.electricalCircuit==="K06"&&(B.electricalCircuit="all"),Ht(),qr(new T(10.2,9.2,9.8),new T(3.6,.5,1.6)),$n("Küchenschacht KG–EG: Kabel links, Steigrohr rechts (Blick durch die Revisionsöffnung). Lage und Maße vorläufig.",5500);else if(s==="chases"){B.view="eg",B.floor="eg",B.explode=0,B.electricalOverview=!1,B.hallOverview=!1,B.electrical=!0,B.electricalChases=!0,B.electricalRoutes=!1,B.electricalDevices=!1,B.cut=!1,B.roof=!1,Ht(),Vi();let sm=chaseSummary(Le.electrical.chases||[],B.electricalCircuit);$n(`Schlitze & Bohrlöcher: ${Wp(sm.fLen,1)} m Fußboden · ${Wp(sm.vLen,1)} m Wand senkr. · ${Wp(sm.hLen,1)} m OG waag. · ${sm.holes}× Ø 68 mm · ${sm.pens} Durchbrüche`,6500)}else if(s==="panel"){B.view="kg",B.floor="kg",B.explode=0,B.electricalOverview=!1,B.hallOverview=!1,Ht();let e=Rn("kg",$t);qr(new T(9.2,e+5.8,7.6),new T(4,e+.8,1.6)),Ju(Le.electrical.devices.find(t=>t.type==="panel")?.id)}else B.view="eg",B.floor="eg",B.explode=0,B.electricalOverview=!1,B.hallOverview=!1,B.electricalRoutes=!0,B.electricalDevices=!0,B.electricalCircuit==="K06"&&(B.electricalCircuit="all"),Ht(),Vi()}function Q0(){return Le.electrical.devices.filter(s=>s.type!=="junction").map(s=>{let e=mn.find(n=>n.id===s.circuit),t=Xt[s.level]?.rooms.find(n=>n.id===s.roomId);return{device:s,values:[s.id,Qr[s.level],t?.name||"\xDCbergang",s.name,e?`${e.id} \xB7 ${e.name}`:"Verteiler",s.type==="socket"?String(s.outlets||1):"",Wp(s.position[1]),(s.note||"Position vorgeschlagen")+(s.controls?.length?" Zugeordnete Lichtpunkte: "+s.controls.join(", ")+".":"")]}})}
 function buildSchematicSVG(circuitId,devices,circuits){
   const cir=circuits.find(c=>c.id===circuitId)||circuits[0];
   const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -5143,11 +5173,12 @@ function printSchematicSVG(){
 
 function chaseSummary(items,cid="all"){
   let f=items.filter(x=>cid==="all"||x.circuits.includes(cid));
+  let fLen=f.filter(x=>x.kind==="chase-f").reduce((s,x)=>s+(x.length||0),0);
   let vLen=f.filter(x=>x.kind==="chase-v").reduce((s,x)=>s+(x.length||0),0);
   let hLen=f.filter(x=>x.kind==="chase-h").reduce((s,x)=>s+(x.length||0),0);
   let holes=f.filter(x=>x.kind==="drill-68").reduce((s,x)=>s+(x.holes||0),0);
   let pens=f.filter(x=>x.kind==="penetration").length;
-  return{items:f,vLen,hLen,totLen:vLen+hLen,holes,pens,vCount:f.filter(x=>x.kind==="chase-v").length,hCount:f.filter(x=>x.kind==="chase-h").length};
+  return{items:f,fLen,vLen,hLen,totLen:fLen+vLen+hLen,holes,pens,fCount:f.filter(x=>x.kind==="chase-f").length,vCount:f.filter(x=>x.kind==="chase-v").length,hCount:f.filter(x=>x.kind==="chase-h").length};
 }
 let chaseMeasureGrp=null;
 function clearChaseGuides(){
@@ -5220,20 +5251,22 @@ function showChaseGuides(it,ms){
     const ln=new Xn(geo,mat);ln.renderOrder=96;g.add(ln);
   };
   const midU=ms.edge?(ms.edge.u0+ms.edge.u1)/2:0;
-  // 1) Ceiling distance line (cyan #0e8fa8)
-  if(ms.distCeil>.015){
-    const pTop=mkPt(midU,ms.ceilH),pBot=mkPt(midU,ms.yRef);
-    const geo=new Ze().setFromPoints([pTop,pBot]);
+  // 1) Vertical distance line (cyan #0e8fa8): skip for floor chases (they lie on floor y=0!)
+  if(it.kind!=="chase-f"&&ms.distCeil>.015){
+    const isFloorV=it.kind==="chase-v"&&it.yMin<.05;
+    const pA=isFloorV?mkPt(midU,0):mkPt(midU,ms.ceilH),pB=mkPt(midU,ms.yRef);
+    const geo=new Ze().setFromPoints([pA,pB]);
     const mat=new nn({color:954280,depthTest:!1,transparent:!0,opacity:.98});
     const ln=new Xn(geo,mat);ln.renderOrder=96;g.add(ln);
     if(ms.edge){
-      addTick(mkPt(midU-.06,ms.ceilH),mkPt(midU+.06,ms.ceilH),954280);
+      const yEndA=isFloorV?0:ms.ceilH;
+      addTick(mkPt(midU-.06,yEndA),mkPt(midU+.06,yEndA),954280);
       addTick(mkPt(midU-.06,ms.yRef),mkPt(midU+.06,ms.yRef),954280);
     }
   }
   // 2) Nearest wall edge distance line (gold #d4920a)
   if(ms.edge&&ms.edge.nearDist>.015){
-    const yGuide=it.kind==="chase-v"?Math.min(ms.yRef-.08,Math.max(it.yMin+.12,(it.yMin+it.yMax)/2)):ms.yRef;
+    const yGuide=it.kind==="chase-f"?.03:it.kind==="chase-v"?Math.min(ms.yRef-.05,Math.max(it.yMin+.08,(it.yMin+it.yMax)/2)):ms.yRef;
     const pEdge=mkPt(ms.edge.nearEdgeCoord,yGuide),pTgt=mkPt(ms.edge.nearTargetU,yGuide);
     const geo=new Ze().setFromPoints([pEdge,pTgt]);
     const mat=new nn({color:13931018,depthTest:!1,transparent:!0,opacity:.98});
@@ -5260,15 +5293,21 @@ function JuChase(id){
     d.innerHTML=`<small>${lbl}</small><strong>${val}</strong>${sub?`<span>${sub}</span>`:""}`;
     grid.appendChild(d);
   };
-  const ceilLbl=it.kind==="chase-v"?"Oberkante von Decke":"Abstand von Decke";
-  const ceilVal=ms.distCeil<.015?"bis Decke (0 cm)":fmtCm(ms.distCeil);
-  const ceilSub=it.kind==="chase-v"
-    ?`Höhe ab Boden: ${Math.round(it.yMin*100)}–${Math.round(it.yMax*100)} cm (Decke ${Math.round(ms.ceilH*100)} cm)`
-    :`Höhe ab Boden: ${Math.round(it.yMin*100)} cm (Decke ${Math.round(ms.ceilH*100)} cm)`;
-  mkBox("ceil",ceilLbl,ceilVal,ceilSub);
+  if(it.kind==="chase-f"){
+    mkBox("ceil","Lage im Fußboden","Im Estrich (0 cm)",`Parallel zur Wand · Wandabstand ca. 8 cm (EG-Boden)`);
+  } else if(it.kind==="chase-v"&&it.yMin<.05){
+    mkBox("ceil","Höhe ab Fußboden",`0 → ${Math.round(it.yMax*100)} cm`,`Von Decke: ${ms.distCeil<.015?"bis Decke (0 cm)":fmtCm(ms.distCeil)} (Decke ${Math.round(ms.ceilH*100)} cm)`);
+  } else {
+    const ceilLbl=it.kind==="chase-v"?"Oberkante von Decke":"Abstand von Decke";
+    const ceilVal=ms.distCeil<.015?"bis Decke (0 cm)":fmtCm(ms.distCeil);
+    const ceilSub=it.kind==="chase-v"
+      ?`Höhe ab Boden: ${Math.round(it.yMin*100)}–${Math.round(it.yMax*100)} cm (Decke ${Math.round(ms.ceilH*100)} cm)`
+      :`Höhe ab Boden: ${Math.round(it.yMin*100)} cm (Decke ${Math.round(ms.ceilH*100)} cm)`;
+    mkBox("ceil",ceilLbl,ceilVal,ceilSub);
+  }
 
   if(ms.edge){
-    if(it.kind==="chase-h"){
+    if(it.kind==="chase-h"||it.kind==="chase-f"){
       const startL=Math.round(ms.edge.fromLeft*100),endL=Math.round((ms.edge.fromLeft+it.length)*100),restR=Math.round(ms.edge.fromRight*100);
       mkBox("edge","Abstand Wandkanten",`links ${startL} cm · rechts ${restR} cm`,`Schlitzlänge ${fmtCm(it.length)} · Bereich ab links: ${startL}–${endL} cm (Wand ${Math.round(ms.edge.spanLen*100)} cm)`);
     } else {
@@ -5513,7 +5552,7 @@ function printBoxesDoc(){
   w.document.write(
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title>`+
     `<style>body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1f2e34;margin:20px;line-height:1.4;font-size:12.5px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}.sub{color:#5a6b6f;margin:0 0 14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.c{border:1px solid #cbd5ce;border-radius:8px;padding:10px 12px}.c strong{font-size:18px;display:block;margin:2px 0}.note{background:#f3f7fa;border-left:4px solid #1e6fd9;padding:8px 11px;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #d4dcd6;padding:6px 8px;text-align:left;vertical-align:top}th{background:#edf2ea;font-weight:700}td.n,th.n{text-align:center;white-space:nowrap}@media print{body{margin:8mm}}</style>`+
-    `</head><body><h1>${esc(title)}</h1><p class="sub">Unterputz-Dosen (UP) nach 3 Größen · Erstellt aus Hausmodell v30</p>`+
+    `</head><body><h1>${esc(title)}</h1><p class="sub">Unterputz-Dosen (UP) nach 3 Größen · Erstellt aus Hausmodell v31</p>`+
     `<div class="cards">`+
       `<div class="c">Größe 1 · Flach (Ø 68 × 45 mm)<strong>${t.s} Stk.</strong>Empf. Bestellung (+10 %): ${Math.ceil(t.s*1.1)} Stk.</div>`+
       `<div class="c">Größe 2 · Tief (Ø 68 × 61–66 mm)<strong>${t.m} Stk.</strong>Empf. Bestellung (+12 %): ${Math.ceil(t.m*1.12)} Stk.</div>`+
@@ -5531,9 +5570,9 @@ function openChasesModal(){
   let cid=B.electricalCircuit,sm=chaseSummary(Le.electrical.chases||[],cid);
   ve("electrical-chases-title").textContent=cid==="all"?"Schlitze & Bohrlöcher · Gesamt (alle 5 Kreise)":`Schlitze & Bohrlöcher · ${cid}`;
   ve("chase-kpis").innerHTML=
-    `<div class="chase-kpi"><small>Horizontalschlitze (rot)</small><strong>${Wp(sm.hLen,1)} m</strong></div>`+
-    `<div class="chase-kpi"><small>Vertikalschlitze (orange)</small><strong>${Wp(sm.vLen,1)} m</strong></div>`+
-    `<div class="chase-kpi"><small>Schlitze gesamt</small><strong>${Wp(sm.totLen,1)} m</strong></div>`+
+    `<div class="chase-kpi"><small>Bodenschlitze EG (petrol)</small><strong>${Wp(sm.fLen,1)} m</strong></div>`+
+    `<div class="chase-kpi"><small>Vertikalschlitze Wand (orange)</small><strong>${Wp(sm.vLen,1)} m</strong></div>`+
+    `<div class="chase-kpi"><small>Horizontalschlitze OG (rot)</small><strong>${Wp(sm.hLen,1)} m</strong></div>`+
     `<div class="chase-kpi"><small>Dosenbohrungen Ø 68 mm</small><strong>${sm.holes} Stk.</strong></div>`+
     `<div class="chase-kpi"><small>Wand-/Deckendurchbrüche</small><strong>${sm.pens} Stk.</strong></div>`;
   let wrap=ve("chase-table-wrap");wrap.replaceChildren();
@@ -5547,10 +5586,10 @@ function openChasesModal(){
     tbl.appendChild(tb),wrap.appendChild(tbl);
   };
   let bdg=(col,txt)=>`<span class="chase-badge" style="background:${col}">${txt}</span>`;
-  let chases=sm.items.filter(x=>x.kind==="chase-h"||x.kind==="chase-v").sort((a,b)=>a.kind.localeCompare(b.kind)||a.level.localeCompare(b.level)||b.length-a.length);
-  mkSec(`1. Wandschlitze (${chases.length} Abschnitte · ${Wp(sm.totLen,1)} m gesamt)`,
-    ["ID","Art","Geschoss","Wand","Länge","Von Decke","Von Kante (L / R)","Höhe ab FFB","Kreise"],
-    chases.map(x=>{const m=computeChaseMeasures(x);const kStr=m.edge?`L ${Math.round(m.edge.fromLeft*100)} cm · R ${Math.round(m.edge.fromRight*100)} cm`:"—";return[x.id,x.kind==="chase-h"?bdg("#c43232","Horizontal"):bdg("#d96b1f","Vertikal"),Qr[x.level]||x.level,wallLabel(x.wallId),`${Wp(x.length,2)} m`,`${Math.round(m.distCeil*100)} cm`,kStr,x.kind==="chase-v"?`${Wp(x.yMin,2)}–${Wp(x.yMax,2)} m`:`${Wp(x.yMin,2)} m`,x.circuits.join(", ")]})
+  let chases=sm.items.filter(x=>x.kind==="chase-f"||x.kind==="chase-h"||x.kind==="chase-v").sort((a,b)=>a.kind.localeCompare(b.kind)||a.level.localeCompare(b.level)||b.length-a.length);
+  mkSec(`1. Boden- & Wandschlitze (${chases.length} Abschnitte · ${Wp(sm.totLen,1)} m gesamt)`,
+    ["ID","Art","Geschoss","Wand / Bereich","Länge","Von Decke / Boden","Von Kante (L / R)","Höhe ab FFB","Kreise"],
+    chases.map(x=>{const m=computeChaseMeasures(x);const kStr=m.edge?`L ${Math.round(m.edge.fromLeft*100)} cm · R ${Math.round(m.edge.fromRight*100)} cm`:"—";const b=x.kind==="chase-f"?bdg("#0f8b8d","Fußboden"):x.kind==="chase-h"?bdg("#c43232","Horizontal"):bdg("#d96b1f","Vertikal");const dStr=x.kind==="chase-f"?"Im Fußboden":`${Math.round(m.distCeil*100)} cm v. Decke`;const hStr=x.kind==="chase-f"?"0,00 m (Estrich)":x.kind==="chase-v"?`${Wp(x.yMin,2)}–${Wp(x.yMax,2)} m`:`${Wp(x.yMin,2)} m`;return[x.id,b,Qr[x.level]||x.level,wallLabel(x.wallId),`${Wp(x.length,2)} m`,dStr,kStr,hStr,x.circuits.join(", ")]})
   );
   let drills=sm.items.filter(x=>x.kind==="drill-68");
   let rmNames=new Map(Object.values(Xt).flatMap(lv=>lv.rooms.map(r=>[r.id,r.name])));
