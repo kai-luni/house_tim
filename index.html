@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Begehbares Three.js-Hausmodell mit Keller, Erdgeschoss und Dachgeschoss, aufgebaut nach den bereitgestellten Grundrissen.">
-  <title>Hausmodell · v33</title>
+  <title>Hausmodell · v34</title>
   <style>:root{color-scheme:light;--ink:#24343c;--muted:#69767b;--accent:#a65740;--accent-dark:#89452f;--accent-soft:#f5e9e3;--line:#dce1df;--paper:#fffefa;--canvas:#e9edeb;--header:74px;--footer:34px;--shadow:0 10px 40px #26383c14;--radius:15px;font-family:Inter,"Segoe UI",Arial,sans-serif;font-synthesis:none}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -439,7 +439,7 @@ dialog.ios-fallback-open{display:block;position:fixed;inset:auto;top:50%;left:50
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg><use href="#i-home"/></svg></div>
-      <div><h1>Hausmodell · v33</h1><p>Haus, Garten &amp; Elektroplanung</p></div>
+      <div><h1>Hausmodell · v34</h1><p>Haus, Garten &amp; Elektroplanung</p></div>
     </div>
     <div class="header-meta"><span class="model-tag">Drei Geschosse</span><span class="scale-tag">Maßstab in Metern</span></div>
     <div class="header-actions">
@@ -656,7 +656,7 @@ dialog.ios-fallback-open{display:block;position:fixed;inset:auto;top:50%;left:50
   <dialog id="electrical-boxes-dialog" class="modal electrical-list-modal" aria-labelledby="electrical-boxes-title">
     <button type="button" class="icon-button modal-close" data-close-dialog aria-label="Dosen-Stückliste schließen"><svg><use href="#i-close"/></svg></button>
     <span class="eyebrow">Material- &amp; Baustellendokument</span><h2 id="electrical-boxes-title">UP-Dosen nach Größe &amp; Tiefe</h2>
-    <div id="boxes-tabs" class="schematic-tabs" role="tablist" aria-label="Stromkreis filtern"></div>\n    <p class="box-note"><strong>Praxis-Regel für Dosentiefen:</strong> Hinter <strong>Lichtschaltern</strong> (Dimmer, Wechselschaltung, Shelly), bei <strong>LAN-Anschlüssen</strong> (Biegeradius), <strong>Herdanschlüssen</strong> sowie an <strong>Abzweig-/Klemmstellen</strong> immer <strong>tiefe Dosen (61–66 mm)</strong> setzen. Reine End-Steckdosen und Durchbrückungs-Plätze in Mehrfach-Kombis kommen mit <strong>flachen Dosen (45 mm)</strong> aus. Pro Stromkreis ist zusätzlich <strong>1 große UP-Abzweigdose</strong> für die Hauptverteilung eingeplant.</p>
+    <div id="boxes-tabs" class="schematic-tabs" role="tablist" aria-label="Stromkreis filtern"></div>\n    <p class="box-note"><strong>Klemmdosenfreie Installation (Verteilung in den Lichtschaltern!):</strong> Die Hauptverteilung pro Stromkreis erfolgt modern und unsichtbar direkt hinter den <strong>5 EG-Lichtschaltern</strong> in <strong>Elektronikdosen mit seitlichem Klemmraum</strong> (z. B. Kaiser 1068-02) – keine sichtbaren Abzweigdosen-Deckel mehr in der Wand! Für LAN, Herd, OG-Schalter &amp; Abzweig-Steckdosen reichen <strong>tiefe 61–66 mm Dosen</strong>, für reine End-/Durchbrückungs-Steckdosen <strong>flache 45 mm Dosen</strong>.</p>
     <div id="boxes-cards" class="box-cards"></div>
     <div id="boxes-table-wrap" tabindex="0" aria-label="Dosen-Stückliste"></div>
     <div class="electrical-dialog-actions" style="margin-top:14px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="boxes-print-btn" type="button" class="primary-button">Dokument drucken / PDF</button><button id="boxes-csv-btn" type="button" class="secondary-button"><svg><use href="#i-download"/></svg>Als CSV speichern</button></div><button type="button" class="secondary-button" data-close-dialog>Zurück zum Modell</button></div>
@@ -4817,7 +4817,7 @@ for(let p0 of mergedP){
 }
 
 
-// --- 3D Leerrohre im EG-Fußboden (M20 & M25 >= 750 N inkl. 3 separater LAN-Rohre) ---
+// --- 3D Leerrohre im EG-Fußboden (M20 & M25 >= 750 N · Start erst am Schachtausgang, weiche Bögen!) ---
 let pipeGrp=new rt;
 pipeGrp.name="Leerrohre im EG-Fußboden (M20/M25)";
 o.add(pipeGrp);
@@ -4827,20 +4827,78 @@ let mPipeM20=new Li({color:6057333,roughness:.48,metalness:.22,transparent:!0,op
     mPipeM25L=new Li({color:6114467,roughness:.42,metalness:.24,transparent:!0,opacity:.9}),
     mPipeClamp=new Li({color:3029826,roughness:.5,metalness:.42});
 
-function buildPipeMesh(pts,rad,mat,addClamps=!0){
+// Clip polyline so NO pipe runs inside the hollow shaft (x in [2.76..3.34], z in [0.25..0.86])!
+function clipOutsideShaft(rawPts){
+  let out=[];
+  let shL=2.74,shR=3.36,inSh=(p)=>p[0]>shL+.01&&p[0]<shR-.01&&p[2]>.24&&p[2]<.87;
+  for(let k=0;k<rawPts.length;k++){
+    let p=rawPts[k];
+    if(inSh(p)){
+      if(k+1<rawPts.length&&!inSh(rawPts[k+1])){
+        let q=rawPts[k+1];
+        let exitX=q[0]<shL+.05?shL:shR;
+        out.push([exitX,p[1],q[2]]);
+      }
+      continue;
+    }
+    if(k>0&&inSh(rawPts[k-1])){
+      // already inserted exit point
+    }
+    out.push(p);
+  }
+  // Remove collinear intermediate points & tiny redundant jogs (< 4 cm) to minimize bends!
+  let simp=[];
+  for(let p of out){
+    if(simp.length&&Math.hypot(p[0]-simp[simp.length-1][0],p[1]-simp[simp.length-1][1],p[2]-simp[simp.length-1][2])<.02)continue;
+    if(simp.length>=2){
+      let a=simp[simp.length-2],b=simp[simp.length-1];
+      let v1=new T(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),v2=new T(p[0]-b[0],p[1]-b[1],p[2]-b[2]).normalize();
+      if(v1.dot(v2)>.995){simp[simp.length-1]=p;continue}
+    }
+    simp.push(p);
+  }
+  return simp;
+}
+
+// Smooth corners into realistic wide-radius curved sweeps (radius ~16 cm, easy cable pulling!)
+function smoothPipePts(pts,bendR=.16){
+  if(pts.length<3)return pts;
+  let res=[pts[0]];
+  for(let k=1;k<pts.length-1;k++){
+    let a=new T(...pts[k-1]),b=new T(...pts[k]),c=new T(...pts[k+1]);
+    let v1=a.clone().sub(b),v2=c.clone().sub(b),l1=v1.length(),l2=v2.length();
+    let r=Math.min(bendR,l1*.42,l2*.42);
+    if(r<.025){res.push(pts[k]);continue}
+    let pIn=b.clone().add(v1.normalize().multiplyScalar(r));
+    let pOut=b.clone().add(v2.normalize().multiplyScalar(r));
+    for(let s=0;s<=3;s++){
+      let t=s/3,mt=1-t;
+      // Quadratic Bezier sweep around corner b
+      let qx=mt*mt*pIn.x+2*mt*t*b.x+t*t*pOut.x;
+      let qy=mt*mt*pIn.y+2*mt*t*b.y+t*t*pOut.y;
+      let qz=mt*mt*pIn.z+2*mt*t*b.z+t*t*pOut.z;
+      res.push([qx,qy,qz]);
+    }
+  }
+  res.push(pts[pts.length-1]);
+  return res;
+}
+
+function buildPipeMesh(rawPts,rad,mat,addClamps=!0,shaftEntry=!1){
   let grp=new rt,up=new T(0,1,0),totLen=0;
-  let clean=pts.filter((p,idx)=>!idx||Math.hypot(p[0]-pts[idx-1][0],p[1]-pts[idx-1][1],p[2]-pts[idx-1][2])>.005);
+  let bendCount=Math.max(0,rawPts.length-2);
+  let clean=smoothPipePts(rawPts,.16);
   for(let k=0;k<clean.length-1;k++){
     let p0=new T(...clean[k]),p1=new T(...clean[k+1]),d=p1.clone().sub(p0),len=d.length();
-    if(len<.01)continue;
+    if(len<.006)continue;
     totLen+=len;
     let cyl=new pt(new xi(rad,rad,len,8),mat);
     cyl.position.copy(p0).add(p1).multiplyScalar(.5);
     cyl.quaternion.setFromUnitVectors(up,d.clone().normalize());
     grp.add(cyl);
-    // Add floor fixing clamps (Lochband) every ~1.25 m along horizontal floor sections
-    if(addClamps&&Math.abs(p1.y-p0.y)<.02&&p0.y<.14&&len>.55){
-      let nCl=Math.max(1,Math.floor(len/1.25));
+    // Floor fixing clamps (Lochband) every ~1.35 m along straight floor sections
+    if(addClamps&&Math.abs(p1.y-p0.y)<.02&&p0.y<.14&&len>.65){
+      let nCl=Math.max(1,Math.floor(len/1.35));
       for(let c0=1;c0<=nCl;c0++){
         let frac=c0/(nCl+1),cp=p0.clone().lerp(p1,frac);
         let cl=new pt(new xi(rad*1.26,rad*1.26,.024,8),mPipeClamp);
@@ -4851,11 +4909,19 @@ function buildPipeMesh(pts,rad,mat,addClamps=!0){
     }
   }
   for(let k=1;k<clean.length-1;k++){
-    let sp=new pt(new Pi(rad*1.08,8,6),mat);
+    let sp=new pt(new Pi(rad*1.04,8,6),mat);
     sp.position.set(...clean[k]);
     grp.add(sp);
   }
-  return{grp,len:totLen};
+  // Add flared shaft-mouth collar (Endtülle) where pipe starts cleanly at the shaft exit!
+  if(shaftEntry&&clean.length>=2){
+    let p0=new T(...clean[0]),p1=new T(...clean[1]),dir=p1.clone().sub(p0).normalize();
+    let collar=new pt(new xi(rad*1.32,rad*1.32,.032,10),mPipeClamp);
+    collar.position.copy(p0);
+    collar.quaternion.setFromUnitVectors(up,dir);
+    grp.add(collar);
+  }
+  return{grp,len:totLen,bends:bendCount};
 }
 
 function regPipe(item,mesh){
@@ -4866,61 +4932,61 @@ function regPipe(item,mesh){
   pipeItems.push(item);
 }
 
-// 1) Power & Control Floor Conduits (M20 for K01/K03/K05/K06, M25 for Herd H01) from EG floor segments
+// 1) Power & Control Floor Conduits (M20 for K01/K03/K05/K06, M25 for Herd H01) — start cleanly OUTSIDE the shaft!
 for(let rt0 of l){
   if(rt0.level!=="eg")continue;
-  let pts=rt0.points,floorPts=[],hasFloor=!1;
+  let pts=rt0.points,floorPts=[];
   for(let k=0;k<pts.length;k++){
     let p=pts[k];
     if(p[1]<.15){
       floorPts.push([p[0],p[1],p[2]]);
-      if(floorPts.length>=2)hasFloor=!0;
     } else if(floorPts.length){
-      // Add short 18 cm vertical entry bend up into the wall!
       let prev=floorPts[floorPts.length-1];
       if(Math.hypot(p[0]-prev[0],p[2]-prev[2])<.02)floorPts.push([prev[0],Math.min(p[1],.22),prev[2]]);
       break;
     }
   }
-  if(!hasFloor||floorPts.length<2)continue;
+  let clipped=clipOutsideShaft(floorPts);
+  if(clipped.length<2)continue;
+  let startsAtShaft=Math.abs(clipped[0][0]-2.74)<.05||Math.abs(clipped[0][0]-3.36)<.05;
   let isHerd=rt0.circuit==="H01",isCtrl=rt0.kind==="control",isK06Riser=rt0.circuit==="K06"&&(rt0.description||"").includes("Steigleitung");
   let rad=isHerd?.029:.023,mat=isHerd?mPipeM25H:mPipeM20;
-  let built=buildPipeMesh(floorPts,rad,mat,!0);
-  if(built.len<.12)continue;
+  let built=buildPipeMesh(clipped,rad,mat,!0,startsAtShaft);
+  if(built.len<.14)continue;
   let id="ROHR-"+String(++pipeIdSeq).padStart(2,"0");
   let pipeType=isHerd?"Leerrohr M25 (≥ 750 N)":"Leerrohr M20 (≥ 750 N)";
   let cableType=isHerd?"NYM-J 5×2,5 mm²":(isCtrl||isK06Riser)?"NYM-J 5×1,5 mm²":"NYM-J 3×1,5 mm²";
   regPipe({
     id,label:pipeType,pipeSize:isHerd?"M25":"M20",kind:isHerd?"pipe-m25-herd":"pipe-m20",
-    circuit:rt0.circuit,cableType,length:Lp(built.len),
+    circuit:rt0.circuit,cableType,length:Lp(built.len),bends:built.bends,
     desc:rt0.description,
-    note:`Druckfestes Boden-Leerrohr (${isHerd?"Ø 25 mm":"Ø 20 mm"}, ≥ 750 N, z. B. FFKuS-EM-F) mit Lochband auf der Rohdecke befestigt. Kabel darin: ${cableType}.`
+    note:`Druckfestes Boden-Leerrohr (${isHerd?"Ø 25 mm":"Ø 20 mm"}, ≥ 750 N) mit weichen Bögen (${built.bends} Bogen/Bögen). ${startsAtShaft?"Startet knickfrei mit Endtülle am Schachtausgang (im Schacht selbst liegen nur freie Kabel). ":""}Kabel darin: ${cableType}.`
   },built.grp);
 }
 
-// 2) 3 Dedicated Separate LAN Floor Conduits (M25 >= 750 N, Cat.7 Duplex, ~12–15 cm separated from 230 V!)
+// 2) 3 Dedicated Separate LAN Floor Conduits (M25 >= 750 N, Cat.7 Duplex) — start cleanly OUTSIDE shaft with minimal bends!
 const lanPipeDefs=[
   {
     id:"ROHR-LAN-01",circuit:"K03",devId:"EG-WZ-SD05",desc:"LAN-Bodenrohr TV-Platz Wohnzimmer (EG-WZ-SD05)",
-    pts:[[2.90,.022,.48],[6.24,.022,.48],[6.24,.022,3.89],[5.80,.022,3.89],[5.80,.022,6.00],[5.65,.022,6.00],[5.65,1.35,6.00]],
-    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab Küchenschacht bis TV-Platz EG-WZ-SD05 (DIN 18015 Pflicht, ca. 14 cm Parallelabstand zu 230-V-Rohren)."
+    pts:[[3.36,.022,.48],[5.78,.022,.48],[5.78,.022,6.00],[5.65,.022,6.00],[5.65,1.35,6.00]],
+    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab rechtem Schachtausgang (im Schacht freiliegend, kein Konflikt mit Fallrohr!) mit minimalen weiten Bögen direkt bis TV-Platz EG-WZ-SD05."
   },
   {
     id:"ROHR-LAN-02",circuit:"K05",devId:"EG-BÜ-SD03",desc:"LAN-Bodenrohr Büro rechts (EG-BÜ-SD03)",
-    pts:[[2.90,.022,.48],[.48,.022,.48],[.48,.022,4.78],[.47,.022,4.64],[.47,.30,4.64]],
-    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab Küchenschacht bis Büro-Anschluss EG-BÜ-SD03 (ca. 14 cm Parallelabstand zu 230-V-Rohren)."
+    pts:[[2.74,.022,.48],[.48,.022,.48],[.48,.022,4.64],[.47,.30,4.64]],
+    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab linkem Schachtausgang mit nur 1 weiten Bodenbogen direkt bis Büro-Anschluss EG-BÜ-SD03."
   },
   {
     id:"ROHR-LAN-03",circuit:"K05",devId:"EG-BÜ-SD06",desc:"LAN-Bodenrohr Büro Ecke (EG-BÜ-SD06)",
-    pts:[[2.90,.022,.54],[.54,.022,.54],[.54,.022,7.56],[.63,.022,7.56],[.63,.022,7.72],[.63,.30,7.72]],
-    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab Küchenschacht bis Büro-Anschluss EG-BÜ-SD06 (ca. 18 cm Parallelabstand zu 230-V-Rohren)."
+    pts:[[2.74,.022,.54],[.54,.022,.54],[.54,.022,7.62],[.63,.022,7.72],[.63,.30,7.72]],
+    note:"Separates M25-Leerrohr (≥ 750 N) für Cat.7 Duplex ab linkem Schachtausgang mit minimalen weiten Bögen direkt bis Büro-Anschluss EG-BÜ-SD06."
   }
 ];
 for(let lp of lanPipeDefs){
-  let built=buildPipeMesh(lp.pts,.026,mPipeM25L,!0);
+  let built=buildPipeMesh(lp.pts,.026,mPipeM25L,!0,!0);
   regPipe({
     id:lp.id,label:"Leerrohr M25 · LAN (≥ 750 N)",pipeSize:"M25",kind:"pipe-m25-lan",
-    circuit:lp.circuit,cableType:"Cat.7 Duplex (2 Ports)",length:Lp(built.len),
+    circuit:lp.circuit,cableType:"Cat.7 Duplex (2 Ports)",length:Lp(built.len),bends:built.bends,
     desc:lp.desc,note:lp.note
   },built.grp);
 }
@@ -5724,7 +5790,7 @@ function printCablesDoc(){
   w.document.write(
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title>`+
     `<style>body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1f2e34;margin:18px;line-height:1.4;font-size:12px}h1{font-size:19px;margin:0 0 4px}h2{font-size:14.5px;margin:16px 0 7px}.sub{color:#5a6b6f;margin:0 0 12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.c{border:1px solid #cbd5ce;border-radius:8px;padding:9px 11px}.c strong{font-size:17px;display:block;margin:2px 0}.note{background:#f3f7fa;border-left:4px solid #0f8b8d;padding:8px 11px;margin-bottom:12px}table{width:100%;border-collapse:collapse;margin-bottom:12px}th,td{border:1px solid #d4dcd6;padding:5px 7px;text-align:left;vertical-align:top}th{background:#edf2ea;font-weight:700}td.n,th.n{text-align:center;white-space:nowrap}@media print{body{margin:8mm}}</style>`+
-    `</head><body><h1>${esc(title)}</h1><p class="sub">Verlegung im EG-Fußboden mit druckfesten Leerrohren (≥ 750 N) · Erstellt aus Hausmodell v33</p>`+
+    `</head><body><h1>${esc(title)}</h1><p class="sub">Verlegung im EG-Fußboden mit druckfesten Leerrohren (≥ 750 N) · Erstellt aus Hausmodell v34</p>`+
     `<div class="cards">`+
       `<div class="c">NYM-J 3×1,5 mm²<strong>${Wp(t.c315,0)} m</strong>Bestellung (+15 %): ${ceilRing(t.c315,50)} m</div>`+
       `<div class="c">NYM-J 5×1,5 mm²<strong>${Wp(t.c515,0)} m</strong>Bestellung (+15 %): ${ceilRing(t.c515,50)} m</div>`+
@@ -5748,29 +5814,26 @@ function computeBoxPlan(cid="all"){
 
   for(const d of devs){
     if(cid!=="all"&&d.circuit!==cid)continue;
-    if(d.type==="panel"||d.type==="light"||d.id==="DURCH-EG")continue;
+    if(d.type==="panel"||d.type==="light"||d.id==="DURCH-EG"||d.id==="DOSE-FL-EG")continue;
     const room=rmNames.get(d.roomId)||"—";
     const lvl=Qr[d.level]||d.level;
     const nm=(d.name||"").toLowerCase();
     const hasLAN=/\blan\b/.test(nm);
-    const hasSmart=/shelly|dimmer/.test(nm);
     const nearCnt=rts.filter(r=>r.level===d.level&&r.points.some(p=>Math.hypot(p[0]-d.position[0],p[1]-d.position[1],p[2]-d.position[2])<.28)).length;
 
-    if(d.id==="DOSE-FL-EG"){
-      rows.push({
-        id:d.id,circuit:d.circuit,level:lvl,room,kind:"Haupt-Abzweigdose (geplant)",
-        s:0,m:0,l:1,
-        reason:"Zentrale Verteilerdose Flur EG/OG (K06): bündelt EG-Flur, Wechselschaltung & Steigleitung ins OG."
-      });
-      continue;
-    }
-
     if(d.type==="switch"){
-      let why="Lichtschalter: Schaltdrähte, N/PE-Klemmen & Nachrüst-Reserve (tiefe 61–66 mm Dose).";
-      if(nm.includes("shelly"))why="Doppelschalter + Shelly XL vorgemerkt → tiefe 66-mm-Dose (besser Elektronikdose mit Nebenraum!).";
-      else if(nm.includes("dimmer"))why="Zweifach-Schalter / Dimmer-Platz (Küche & Essen) → tiefe 66-mm-Dose für Dimmer-Einsatz & Klemmen.";
-      else if(d.id==="EG-FL-LS01"||d.id==="OG-FL-LS01")why="Flur-Wechselschaltung EG/OG (korrespondierende Adern + Klemmen) → tiefe 61–66 mm Dose.";
-      rows.push({id:d.id,circuit:d.circuit,level:lvl,room,kind:"Lichtschalter",s:0,m:1,l:0,reason:why});
+      if(d.level==="eg"){
+        // All 5 EG light switches serve as the concealed circuit junction box -> Elektronikdose (Größe 3)!
+        let why="Schalter-Verteilerdose (Elektronikdose mit seitlichem Klemmraum): ersetzt separate Wand-Abzweigdose für "+d.circuit+"!";
+        if(nm.includes("shelly"))why="Haupt-Verteilerpunkt K03 + Doppelschalter + Shelly XL → Elektronikdose (Kaiser 1068-02) bietet eigenen Klemmraum für Shelly & WAGO-Klemmen!";
+        else if(nm.includes("dimmer"))why="Haupt-Verteilerpunkt K01 (Küche & Essen) + Doppelschalter/Dimmer → Elektronikdose mit Klemmraum ersetzt separate K01-Abzweigdose!";
+        else if(d.id==="EG-FL-LS01")why="Haupt-Verteilerpunkt K06 (Flur EG/OG + Doppelwechselschalter) → Elektronikdose bündelt EG-Flur, Wechselschaltung & OG-Steigleitung (ersetzt DOSE-FL-EG)!";
+        else if(d.id==="EG-BÜ-LS01")why="Verteilerpunkt K05 (Büro) direkt hinter dem Büroschalter → Elektronikdose für WAGO-Klemmen & Weiterleitung zur Steckdose darunter.";
+        else if(d.id==="EG-WC-LS01")why="Verteilerpunkt K05 (WC) hinter dem WC-Schalter → Elektronikdose für Zuleitung, WC-Licht & Weiterleitung ins Büro.";
+        rows.push({id:d.id,circuit:d.circuit,level:lvl,room,kind:"Lichtschalter = Kreis-Verteiler",s:0,m:0,l:1,reason:why});
+      } else {
+        rows.push({id:d.id,circuit:d.circuit,level:lvl,room,kind:"Lichtschalter (OG)",s:0,m:1,l:0,reason:"Wechselschalter Flur OG (korrespondierende Adern + Klemmen) → tiefe 61–66 mm Dose."});
+      }
       continue;
     }
 
@@ -5778,7 +5841,7 @@ function computeBoxPlan(cid="all"){
       rows.push({
         id:d.id,circuit:d.circuit,level:lvl,room,kind:"Geräteanschluss (Herd)",
         s:0,m:1,l:0,
-        reason:d.id==="AN-KF"?"Kochfeld-Anschluss (2 Phasen / 5×2,5 mm²): tiefe 66-mm-Herdanschlussdose bzw. Verbindungsdose.":"Backofen-Anschluss (1 Phase / 2,5 mm²): tiefe 61–66 mm Dose für steife 2,5-mm²-Adern & Klemmen."
+        reason:d.id==="AN-KF"?"Kochfeld-Anschluss (2 Phasen / 5×2,5 mm²): tiefe 66-mm-Herdanschlussdose (kann als 2-fach Powersplitter direkt den Backofen mitversorgen!).":"Backofen-Anschluss (1 Phase / 2,5 mm²): tiefe 61–66 mm Dose für steife 2,5-mm²-Adern & Klemmen."
       });
       continue;
     }
@@ -5803,17 +5866,6 @@ function computeBoxPlan(cid="all"){
         s:flat,m:deep,l:0,reason:reasons.join(" · ")
       });
     }
-  }
-
-  // Add 1 large per-circuit main junction box for each remaining circuit (K01, K03, K05, H01)
-  const extraJunctions=[
-    {id:"DOSE-K01",circuit:"K01",level:"Erdgeschoss",room:"Küche / Esszimmer",kind:"Kreis-Abzweigdose (Empfehlung)",s:0,m:0,l:1,reason:"Hauptabzweig K01 am Schachtaustritt (Küche/Essen): verteilt Arbeitswand, Spülwand, Esszimmer & 2 Deckenleuchten."},
-    {id:"DOSE-K03",circuit:"K03",level:"Erdgeschoss",room:"Wohnzimmer",kind:"Kreis-Abzweigdose (Empfehlung)",s:0,m:0,l:1,reason:"Hauptabzweig K03 am Wohnzimmer-Eintritt: verteilt Kaminseite, Schrankwandseite & 2 Deckenleuchten."},
-    {id:"DOSE-K05",circuit:"K05",level:"Erdgeschoss",room:"WC / Büro",kind:"Kreis-Abzweigdose (Empfehlung)",s:0,m:0,l:1,reason:"Hauptabzweig K05 am Übergang Küche/WC/Büro: trennt WC-Anschlüsse und Büro-Ringleitung."},
-    {id:"DOSE-H01",circuit:"H01",level:"Erdgeschoss",room:"Küche (Herdwand)",kind:"Herd-Splitter-/Abzweigdose (Empfehlung)",s:0,m:0,l:1,reason:"Teilt die 5×2,5 mm² Drehstrom-Zuleitung sauber auf Kochfeld (2 Phasen) und Backofen (1 Phase) auf (alternativ 2-fach Herdanschlussdose)."}
-  ];
-  for(const j of extraJunctions){
-    if(cid==="all"||j.circuit===cid)rows.push(j);
   }
 
   // Sort by circuit order, then large junction first, then switches, appliances, sockets
@@ -5871,10 +5923,10 @@ function openBoxesModal(filterCid){
       `<div class="box-card-order">Bestell-Empfehlung (+12 %): ca. ${ordM} Stk.</div>`+
     `</div>`+
     `<div class="box-card size-l">`+
-      `<div class="box-card-head"><span class="box-card-tag">Größe 3 · Groß (pro Kreis)</span><span class="box-card-count">${t.l} Stk.</span></div>`+
-      `<div class="box-card-title">UP-Abzweig-/Verteilerdose (100×100 / Ø 80 mm)</div>`+
-      `<div class="box-card-meta">1 große Haupt-Abzweigdose pro Stromkreis (davon DOSE-FL-EG fest im Modell + 4 Kreisdosen K01/K03/K05/H01; alternativ entfallen sie bei klemmdosenfreier Verdrahtung über tiefe Schalterdosen).</div>`+
-      `<div class="box-card-order">Bestell-Empfehlung: ${ordL} Stk. (mit Putzdeckel)</div>`+
+      `<div class="box-card-head"><span class="box-card-tag">Größe 3 · Schalter-Verteiler</span><span class="box-card-count">${t.l} Stk.</span></div>`+
+      `<div class="box-card-title">Elektronikdose mit Klemmraum (z. B. Kaiser 1068-02)</div>`+
+      `<div class="box-card-meta">Für die 5 EG-Lichtschalter als unsichtbare Kreis-Verteilerdosen (inkl. Platz für Shelly XL, Dimmer &amp; WAGO-Klemmen – keine sichtbaren Wand-Abzweigdosen mehr nötig!).</div>`+
+      `<div class="box-card-order">Bestell-Empfehlung: ${ordL}–${ordL+1} Stk. (2× Ø 68 mm fräsen)</div>`+
     `</div>`;
 
   const wrap=ve("boxes-table-wrap");wrap.replaceChildren();
@@ -5900,8 +5952,8 @@ function openBoxesModal(filterCid){
   const pill=(cls,v)=>({html:v>0?`<span class="box-pill ${cls}">${v}×</span>`:'<span style="color:#b4beb8">–</span>',cls:"num"});
 
   // Table 1: Per-circuit summary
-  mkSec(`1. Übersicht nach Stromkreis (${tot68} Gerätedosen Ø 68 mm + ${t.l} große Kreisdosen = ${tot68+t.l} Dosen gesamt)`,
-    ["Stromkreis","Bereich","Flach 45 mm","Tief 61–66 mm","Groß (Kreis)","Summe"],
+  mkSec(`1. Übersicht nach Stromkreis (${tot68} Standard-/Tiefdosen + ${t.l} Elektronikdosen hinter Schaltern = ${tot68+t.l} UP-Dosen gesamt)`,
+    ["Stromkreis","Bereich","Flach 45 mm","Tief 61–66 mm","Elektronikdose (Schalter)","Summe"],
     [
       ...plan.byCircuit.map(c=>[
         {html:`<strong style="display:inline-flex;align-items:center;gap:6px"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.color}"></i>${c.id}</strong>`},
@@ -5922,7 +5974,7 @@ function openBoxesModal(filterCid){
 
   // Table 2: Detailed list per device / junction
   mkSec(`2. Einzelnachweis nach Anschluss & Raum (${plan.rows.length} Positionen)`,
-    ["ID","Kreis","Raum / Geschoss","Typ","Flach 45 mm","Tief 61–66 mm","Groß (Kreis)","Begründung / Hinweise"],
+    ["ID","Kreis","Raum / Geschoss","Typ","Flach 45 mm","Tief 61–66 mm","Elektronikdose","Begründung / Hinweise"],
     plan.rows.map(r=>[
       {html:`<strong>${r.id}</strong>`},
       r.circuit,
@@ -5960,11 +6012,11 @@ function printBoxesDoc(){
   w.document.write(
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title>`+
     `<style>body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1f2e34;margin:20px;line-height:1.4;font-size:12.5px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}.sub{color:#5a6b6f;margin:0 0 14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.c{border:1px solid #cbd5ce;border-radius:8px;padding:10px 12px}.c strong{font-size:18px;display:block;margin:2px 0}.note{background:#f3f7fa;border-left:4px solid #1e6fd9;padding:8px 11px;margin-bottom:14px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #d4dcd6;padding:6px 8px;text-align:left;vertical-align:top}th{background:#edf2ea;font-weight:700}td.n,th.n{text-align:center;white-space:nowrap}@media print{body{margin:8mm}}</style>`+
-    `</head><body><h1>${esc(title)}</h1><p class="sub">Unterputz-Dosen (UP) nach 3 Größen · Erstellt aus Hausmodell v33</p>`+
+    `</head><body><h1>${esc(title)}</h1><p class="sub">Unterputz-Dosen (UP) nach 3 Größen · Erstellt aus Hausmodell v34</p>`+
     `<div class="cards">`+
       `<div class="c">Größe 1 · Flach (Ø 68 × 45 mm)<strong>${t.s} Stk.</strong>Empf. Bestellung (+10 %): ${Math.ceil(t.s*1.1)} Stk.</div>`+
       `<div class="c">Größe 2 · Tief (Ø 68 × 61–66 mm)<strong>${t.m} Stk.</strong>Empf. Bestellung (+12 %): ${Math.ceil(t.m*1.12)} Stk.</div>`+
-      `<div class="c">Größe 3 · Groß (100×100 / Ø 80 mm)<strong>${t.l} Stk.</strong>1× pro Stromkreis (mit Putzdeckel)</div>`+
+      `<div class="c">Größe 3 · Elektronikdose (Schalter-Verteiler)<strong>${t.l} Stk.</strong>z. B. Kaiser 1068-02 (unsichtbar hinter EG-Schaltern)</div>`+
     `</div>`+
     `<div class="note"><strong>Hinweis:</strong> Hinter Schaltern (inkl. Shelly XL / Dimmer), LAN-Anschlüssen, Herd und Abzweigstellen tiefe 61–66 mm Dosen einsetzen. Große Kreisdosen entfallen optional, falls klemmdosenfrei direkt in tiefen Schalterdosen geklemmt wird.</div>`+
     `<h2>1. Übersicht nach Stromkreis</h2><table><thead><tr><th>Kreis</th><th>Bereich</th><th class="n">Flach 45 mm</th><th class="n">Tief 61–66 mm</th><th class="n">Groß (Kreis)</th><th class="n">Summe</th></tr></thead><tbody>${circRows}<tr><td><strong>Gesamt</strong></td><td></td><td class="n"><strong>${t.s}</strong></td><td class="n"><strong>${t.m}</strong></td><td class="n"><strong>${t.l}</strong></td><td class="n"><strong>${t.s+t.m+t.l}</strong></td></tr></tbody></table>`+
